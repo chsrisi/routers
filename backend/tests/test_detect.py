@@ -188,3 +188,18 @@ def test_reason_goes_to_the_stop_it_names_not_the_previous_one():
     ev = Ev(m(40), "stop_reason", {"reason": "meal", "since": m(26).isoformat()})
     res = detect.analyse(inp(pts, events=[ev]))
     assert [s.reason for s in res.stops] == [None, "meal"]
+
+
+def test_app_not_running_is_not_also_a_no_fix_gap():
+    pts = still(OPS.lat, OPS.lng, 0, 30) + still(OPS.lat, OPS.lng, 45, 120)
+    beats = hbs(0, 30) + hbs(45, 120)
+    k = kinds(detect.analyse(inp(pts, heartbeats=beats)))
+    assert "app_not_running" in k and "no_fix" not in k
+
+
+def test_titles_use_local_time():
+    pts = still(DEPOT.lat, DEPOT.lng, 0, 15) + drive(
+        DEPOT.lat, DEPOT.lng, OPS.lat, OPS.lng, 15.5, 30
+    )
+    visit = next(f for f in detect.analyse(inp(pts)).flags if f.kind == "watched_visit")
+    assert "(left 08:1" in visit.title  # 01:1x UTC, shown in Asia/Jakarta

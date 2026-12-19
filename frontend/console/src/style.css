@@ -1,0 +1,8 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f6f8; }
+.rt-num span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border-radius: 50%; background: #18a058; color: #fff; font: 600 12px system-ui; border: 2px solid #fff; }
+.rt-van { font-size: 26px; line-height: 30px; text-align: center; filter: drop-shadow(0 1px 2px #0008); }
+.rt-van.stale { filter: grayscale(1) opacity(.6); }
+.rt-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
+@media (max-width: 767px) { .rt-grid { grid-template-columns: 1fr; } }
+.muted { color: #888; font-size: 12px; }

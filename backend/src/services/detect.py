@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
+from src.config import settings
 from src.geo import haversine_m
 
 
@@ -155,7 +156,8 @@ def _mins(d: timedelta) -> int:
 
 
 def _hhmm(t: datetime) -> str:
-    return t.strftime("%H:%M")
+    """Local time of the operations, for flag titles."""
+    return t.astimezone(settings.tz).strftime("%H:%M")
 
 
 def good_points(points: list[P], th: Thresholds = T) -> list[P]:
@@ -460,7 +462,8 @@ def analyse(inp: ShiftInput, th: Thresholds = T) -> ShiftResult:
     if pts and alive:
         hb_end = max(alive)
         for a, b in _gaps([p.t for p in pts], inp.started_at, min(end, hb_end), th.no_fix_gap):
-            if any(a <= t <= b for t in alive):
+            # Only when the app ran inside the gap (a gap in heartbeats is its own flag).
+            if any(a < t < b for t in alive):
                 flags.append(
                     FlagOut(
                         key=f"no_fix:{a.isoformat()}",

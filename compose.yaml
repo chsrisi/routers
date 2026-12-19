@@ -1,0 +1,35 @@
+# Routers: PostGIS + backend + console (nginx). `cp .env.example .env`, edit it, then
+# `docker compose up -d --build`. The console (and the phone's server address) is
+# http://<host>:${ROUTERS_PORT:-8090}.
+services:
+  db:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    env_file: ${ROUTERS_ENV_FILE:-.env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 20
+
+  server:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ${ROUTERS_ENV_FILE:-.env}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - photos:/app/data/photos
+
+  console:
+    build: ./frontend/console
+    restart: unless-stopped
+    depends_on: [server]
+    ports:
+      - "${ROUTERS_PORT:-8090}:80"
+
+volumes:
+  db:
+  photos:
