@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PoC: plain HTTP is allowed so the phone can reach a LAN server address. Tighten to HTTPS
+     only (or to the one LAN address) once the server address is fixed. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
