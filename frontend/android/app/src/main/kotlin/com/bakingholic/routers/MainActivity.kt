@@ -188,7 +188,7 @@ private fun Permissions(tick: Int) {
         if (Build.VERSION.SDK_INT >= 33) add(Triple("Notifications", has(Manifest.permission.POST_NOTIFICATIONS)) {
             one.launch(Manifest.permission.POST_NOTIFICATIONS)
         })
-        add(Triple("Exact alarms (auto start at ${Prefs(ctx).opsStart})", am.canScheduleExactAlarms()) {
+        if (Build.VERSION.SDK_INT >= 31) add(Triple("Exact alarms (auto start at ${Prefs(ctx).opsStart})", Alarms.canExact(am)) {
             ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
         })
         add(Triple("No battery optimisation", Telemetry.ignoringBatteryOptimizations(ctx)) {

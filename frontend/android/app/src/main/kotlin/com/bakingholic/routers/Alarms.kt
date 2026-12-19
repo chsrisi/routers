@@ -5,12 +5,16 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import java.time.ZonedDateTime
 
 /** Exact alarms: one at the start of operations, one at the end, and a 15-minute watchdog that
  *  restarts tracking if it died. An exact alarm may start a foreground service from the
  *  background. */
 object Alarms {
+    /** Exact alarms need a grant from Android 12 (API 31); before that they are always allowed. */
+    fun canExact(am: AlarmManager): Boolean = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+
     private const val WATCHDOG_MS = 15 * 60_000L
 
     fun schedule(ctx: Context) {
@@ -28,7 +32,7 @@ object Alarms {
             ctx, code, Intent(ctx, AlarmReceiver::class.java).putExtra("what", what),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        if (canExact(am)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
     }
 }

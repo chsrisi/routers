@@ -83,5 +83,5 @@ OPS_TZ (`/api/meta`).
 - Backend: `uv run ruff check . && uv run ruff format --check . && uv run ty check`,
   `uv run alembic check`, `TEST_DATABASE_URL=… uv run pytest` (PostGIS, a `*_test` database)
 - Console: `npm test && npm run build` (vue-tsc included)
-- Android: `./gradlew testDebugUnitTest assembleDebug`
+- Android: `./gradlew lintDebug testDebugUnitTest assembleDebug` (lint errors fail the build)
 - Demo data: `uv run python -m scripts.simulate --password <admin password>`

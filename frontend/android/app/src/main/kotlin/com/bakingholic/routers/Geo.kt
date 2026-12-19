@@ -20,12 +20,13 @@ data class Circle(val name: String, val lat: Double, val lng: Double, val radius
 
 /** Which fixes to keep: every 10 s while moving, else when moved 20 m or a minute passed. */
 class Sampler(private val movingEveryMs: Long = 10_000, private val stillEveryMs: Long = 60_000, private val minMoveM: Double = 20.0) {
+    private var has = false
     private var lastT = 0L
     private var lastLat = 0.0
     private var lastLng = 0.0
 
     fun keep(tMs: Long, lat: Double, lng: Double, speedMs: Float?): Boolean {
-        if (lastT == 0L) return take(tMs, lat, lng)
+        if (!has) return take(tMs, lat, lng)
         val dt = tMs - lastT
         if (dt <= 0) return false
         val moved = Geo.distanceM(lastLat, lastLng, lat, lng)
@@ -34,7 +35,7 @@ class Sampler(private val movingEveryMs: Long = 10_000, private val stillEveryMs
     }
 
     private fun take(t: Long, lat: Double, lng: Double): Boolean {
-        lastT = t; lastLat = lat; lastLng = lng
+        has = true; lastT = t; lastLat = lat; lastLng = lng
         return true
     }
 }
@@ -42,6 +43,7 @@ class Sampler(private val movingEveryMs: Long = 10_000, private val stillEveryMs
 /** On-phone stop detection, only to ask the driver for a reason while the stop happens.
  *  The server decides what is flagged. */
 class StopWatcher(private val radiusM: Double = 60.0, private val askAfterMs: Long = 8 * 60_000L) {
+    private var anchored = false
     private var anchorLat = 0.0
     private var anchorLng = 0.0
     var since = 0L
@@ -50,8 +52,8 @@ class StopWatcher(private val radiusM: Double = 60.0, private val askAfterMs: Lo
 
     /** Returns true once per stop, when the driver should be asked. */
     fun update(tMs: Long, lat: Double, lng: Double, known: List<Circle>): Boolean {
-        if (since == 0L || Geo.distanceM(anchorLat, anchorLng, lat, lng) > radiusM) {
-            anchorLat = lat; anchorLng = lng; since = tMs; asked = false
+        if (!anchored || Geo.distanceM(anchorLat, anchorLng, lat, lng) > radiusM) {
+            anchored = true; anchorLat = lat; anchorLng = lng; since = tMs; asked = false
             return false
         }
         if (asked || tMs - since < askAfterMs) return false
