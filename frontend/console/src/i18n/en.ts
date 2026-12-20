@@ -38,6 +38,34 @@ export const en = {
 
   // http (api/http.ts)
   'http.failed': 'Request failed',
+
+  // routes (views/RoutesView.vue)
+  'routes.new': "New route",
+  'routes.edit': "Edit route",
+  'routes.name': "Route name",
+  'routes.addPlace': "Add a known place…",
+  'routes.mapHint': "Click the map to add a stop; drag a stop to move it.",
+  'routes.mapHintIdle': "Open a route to edit it, or make a new one.",
+  'routes.stop': "Stop {n}",
+  'routes.needs': "A name and at least one stop",
+  'routes.saved': "Route saved",
+  'routes.deleted': "Route deleted",
+  'routes.confirmDelete': "Delete “{name}”?",
+  'routes.fromOc': "order-checker",
+  'routes.readOnly': "Edited in order-checker",
+  'routes.none': "No routes yet",
+  'routes.total': "{distance} · {duration}",
+  'routes.estimate': "estimate (straight line)",
+  'routes.leg': "{distance} · {duration} to here",
+  'routes.useToday': "Use today",
+  'routes.usedToday': { one: "Given to {count} open shift", other: "Given to {count} open shifts" },
+  'routes.noOpenShift': "No phone has an open shift now",
+  'routes.inUse': "In use today",
+  'routes.radius': "Radius",
+  'routes.up': "Move up",
+  'routes.down': "Move down",
+  'routes.remove': "Remove",
+  'routes.stopsCount': { one: "{count} stop", other: "{count} stops" },
 } as const satisfies Record<string, Entry>
 
 export type Entry = string | { one: string; other: string }

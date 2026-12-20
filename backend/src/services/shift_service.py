@@ -5,7 +5,7 @@ from typing import Any
 
 from src.exceptions import not_found
 from src.models import ShiftPatch
-from src.services import payloads, processing
+from src.services import payloads, processing, route_service
 from src.services.queries import devices as device_queries
 from src.services.queries import flags as flag_queries
 from src.services.queries import photos as photo_queries
@@ -35,7 +35,7 @@ def shift_detail(shift_id: int) -> dict[str, Any]:
         raise not_found("shift")
     result, _changed = processing.process_shift(shift_id)
     shift = shift_queries.get_shift(shift_id) or {}
-    route = route_queries.get_route(shift["route_id"]) if shift.get("route_id") else None
+    route = route_service.get_route(shift["route_id"]) if shift.get("route_id") else None
     device = device_queries.device_row(shift["device_id"]) if shift else None
     return (
         {"shift": shift, "device": device, "route": route}

@@ -35,6 +35,18 @@
 
 ### 3.5 Routes
 
+The fallback route editor (until order-checker builds routes; ROUTERS_DELTA round 1, Q1).
+
+- **New route** or **Edit route** opens the editor beside the map (under it on a phone). Click
+  the map to add a stop, or pick a known place; drag a numbered pin to move it (a moved pin
+  stops being the place). ↑ ↓ reorder, ✕ removes; name and radius (20–500 m) per stop.
+- Between stops: "↓ 1.9 km · 4 min to here"; under the list the total, with "estimate (straight
+  line)" while the provider is the straight line.
+- Clicking a route card shows it on the map. **Use today** gives it to every open shift; a card
+  in use shows "In use today".
+- Routes from order-checker carry an "order-checker" tag and "Edited in order-checker" instead of
+  Edit and Delete.
+
 ### 3.6 Devices
 
 ## 4. Open

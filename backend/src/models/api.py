@@ -99,6 +99,15 @@ class RouteIn(BaseModel):
     stops: list[RouteStopIn]
 
 
+class PlanStopIn(BaseModel):
+    lat: float
+    lng: float
+
+
+class RoutePlanIn(BaseModel):
+    stops: list[PlanStopIn]
+
+
 class ShiftPatch(BaseModel):
     route_id: int | None = None
     clear_route: bool = False

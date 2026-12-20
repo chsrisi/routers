@@ -70,10 +70,15 @@ class Place(Base):
 
 
 class Route(Base):
+    """`source`: `local` (made in routers' console) or `oc` (fetched from order-checker, read-only
+    here; ROUTERS_DELTA round 1, Q1). `external_id` is the source's id."""
+
     __tablename__ = "routes"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120))
     created_at: Mapped[datetime] = _now()
+    source: Mapped[str] = mapped_column(String(10), default="local", server_default="local")
+    external_id: Mapped[str | None] = mapped_column(String(100))
 
 
 class RouteStop(Base):
@@ -89,6 +94,7 @@ class RouteStop(Base):
     lat: Mapped[float] = mapped_column(Float)
     lng: Mapped[float] = mapped_column(Float)
     radius_m: Mapped[int] = mapped_column(Integer, default=80)
+    external_id: Mapped[str | None] = mapped_column(String(100))
 
 
 class Shift(Base):

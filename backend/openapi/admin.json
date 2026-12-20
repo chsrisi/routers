@@ -162,6 +162,24 @@
         "title": "PlaceIn",
         "type": "object"
       },
+      "PlanStopIn": {
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "title": "Lng",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "PlanStopIn",
+        "type": "object"
+      },
       "RouteIn": {
         "properties": {
           "name": {
@@ -181,6 +199,22 @@
           "stops"
         ],
         "title": "RouteIn",
+        "type": "object"
+      },
+      "RoutePlanIn": {
+        "properties": {
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/PlanStopIn"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stops"
+        ],
+        "title": "RoutePlanIn",
         "type": "object"
       },
       "RouteStopIn": {
@@ -1323,6 +1357,73 @@
           }
         ],
         "summary": "Create Route",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/routes/plan": {
+      "post": {
+        "description": "The length and drive time of stops being edited (nothing is stored).",
+        "operationId": "plan_route_api_admin_routes_plan_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutePlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Plan Route Api Admin Routes Plan Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Route",
         "tags": [
           "admin"
         ]

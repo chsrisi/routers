@@ -3,16 +3,21 @@
 from fastapi import APIRouter
 
 from src.dependencies import AdminUser
-from src.models import RouteIn
+from src.models import RouteIn, RoutePlanIn
 from src.services import route_service
-from src.services.queries import routes as route_queries
 
 router = APIRouter(prefix="/api", tags=["admin"])
 
 
 @router.get("/admin/routes")
 def routes(_: AdminUser) -> list[dict]:
-    return route_queries.list_routes()
+    return route_service.list_routes()
+
+
+@router.post("/admin/routes/plan")
+def plan_route(body: RoutePlanIn, _: AdminUser) -> dict:
+    """The length and drive time of stops being edited (nothing is stored)."""
+    return route_service.preview([s.model_dump() for s in body.stops])
 
 
 @router.post("/admin/routes")

@@ -30,6 +30,7 @@ reused for another meaning (`backend/src/exceptions.py`).
 | `wrong_credentials` | 401 | Console login with a wrong username or password |
 | `invalid_device_key` | 401 | Missing, malformed, unknown, rotated or disabled device key |
 | `device_not_found`, `place_not_found`, `route_not_found`, `shift_not_found`, `flag_not_found`, `photo_not_found` | 404 | The id does not exist (`detail`: "not found") |
+| `route_read_only` | 409 | Editing or deleting a route that comes from order-checker |
 | `no_shift_at_time` | 409 | A photo whose time falls in none of the phone's recent shifts |
 | `photo_too_large` | 413 | A photo over 15 MB |
 

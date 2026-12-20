@@ -195,6 +195,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/routes/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Route
+         * @description The length and drive time of stops being edited (nothing is stored).
+         */
+        post: operations["plan_route_api_admin_routes_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/routes/{route_id}": {
         parameters: {
             query?: never;
@@ -392,12 +412,24 @@ export interface components {
              */
             watched: boolean;
         };
+        /** PlanStopIn */
+        PlanStopIn: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
         /** RouteIn */
         RouteIn: {
             /** Name */
             name: string;
             /** Stops */
             stops: components["schemas"]["RouteStopIn"][];
+        };
+        /** RoutePlanIn */
+        RoutePlanIn: {
+            /** Stops */
+            stops: components["schemas"]["PlanStopIn"][];
         };
         /** RouteStopIn */
         RouteStopIn: {
@@ -960,6 +992,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RouteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_route_api_admin_routes_plan_post: {
+        parameters: {
+            query?: {
+                token?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutePlanIn"];
             };
         };
         responses: {

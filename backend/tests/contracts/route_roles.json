@@ -20,6 +20,7 @@
   "POST /api/admin/devices/{device_id}/rotate-key": "admin",
   "POST /api/admin/places": "admin",
   "POST /api/admin/routes": "admin",
+  "POST /api/admin/routes/plan": "admin",
   "POST /api/admin/shifts/{shift_id}/end": "admin",
   "POST /api/auth/login": "public",
   "POST /api/device/ingest": "device",

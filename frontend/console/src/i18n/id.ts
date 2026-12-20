@@ -36,4 +36,32 @@ export const id: Dict = {
 
   // http
   'http.failed': 'Permintaan gagal',
+
+  // routes (views/RoutesView.vue)
+  'routes.new': "Rute baru",
+  'routes.edit': "Ubah rute",
+  'routes.name': "Nama rute",
+  'routes.addPlace': "Tambah tempat yang dikenal…",
+  'routes.mapHint': "Klik peta untuk menambah titik; geser titik untuk memindahkannya.",
+  'routes.mapHintIdle': "Buka rute untuk mengubahnya, atau buat yang baru.",
+  'routes.stop': "Titik {n}",
+  'routes.needs': "Nama dan minimal satu titik",
+  'routes.saved': "Rute disimpan",
+  'routes.deleted': "Rute dihapus",
+  'routes.confirmDelete': "Hapus “{name}”?",
+  'routes.fromOc': "order-checker",
+  'routes.readOnly': "Diubah di order-checker",
+  'routes.none': "Belum ada rute",
+  'routes.total': "{distance} · {duration}",
+  'routes.estimate': "perkiraan (garis lurus)",
+  'routes.leg': "{distance} · {duration} ke sini",
+  'routes.useToday': "Pakai hari ini",
+  'routes.usedToday': { one: "Diberikan ke {count} shift terbuka", other: "Diberikan ke {count} shift terbuka" },
+  'routes.noOpenShift': "Tidak ada ponsel dengan shift terbuka",
+  'routes.inUse': "Dipakai hari ini",
+  'routes.radius': "Radius",
+  'routes.up': "Naik",
+  'routes.down': "Turun",
+  'routes.remove': "Hapus",
+  'routes.stopsCount': { one: "{count} titik", other: "{count} titik" },
 }

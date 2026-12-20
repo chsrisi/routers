@@ -43,3 +43,34 @@ export function checkpointLayer(stops: RouteStop[]): L.LayerGroup {
 export function vanIcon(stale: boolean): L.DivIcon {
   return L.divIcon({ className: `rt-van${stale ? ' stale' : ''}`, html: '🚐', iconSize: [30, 30] })
 }
+
+/**
+ * The stops of a route being edited: numbered pins that can be dragged ([onMove] gets the stop's
+ * index and its new position), their arrival circles, and the dashed line between them. The
+ * pin of [selected] is drawn larger.
+ */
+export function editableStopLayer(
+  stops: RouteStop[],
+  onMove: (i: number, lat: number, lng: number) => void,
+  selected: number | null = null,
+): L.LayerGroup {
+  const g = L.layerGroup()
+  if (stops.length > 1) L.polyline(stops.map((s) => [s.lat, s.lng]), { color: COLORS.checkpoint, dashArray: '6 6', weight: 2 }).addTo(g)
+  stops.forEach((s, i) => {
+    const circle = L.circle([s.lat, s.lng], { radius: s.radius_m, color: COLORS.checkpoint, weight: 1, fillOpacity: 0.12 }).addTo(g)
+    const size = i === selected ? 28 : 22
+    L.marker([s.lat, s.lng], {
+      draggable: true,
+      autoPan: true,
+      icon: L.divIcon({ className: `rt-num${i === selected ? ' selected' : ''}`, html: `<span>${i + 1}</span>`, iconSize: [size, size] }),
+    })
+      .bindTooltip(`${i + 1}. ${s.name}`)
+      .on('drag', (e) => circle.setLatLng((e.target as L.Marker).getLatLng()))
+      .on('dragend', (e) => {
+        const p = (e.target as L.Marker).getLatLng()
+        onMove(i, p.lat, p.lng)
+      })
+      .addTo(g)
+  })
+  return g
+}

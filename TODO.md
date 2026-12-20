@@ -36,7 +36,7 @@ Decided questions are in `docs/ROUTERS_DELTA.md` round 1 (2026-12-20): Q1, Q4, Q
 | Q5 | Company phone as a managed device (kiosk, no mock apps, location locked on) | Not managed; tampering is detected, not prevented |
 | Q6 | Thresholds | Spec §4 values (`backend/src/domain/detect.py` `Thresholds`) |
 | Q7 push | Alerts to the maintainer's phone | Parked (WhatsApp); console over WS + desktop notifications |
-| Q8 login | One login with order-checker | Routers' own admin login; issue raised on order-checker |
+| Q8 login | One login with order-checker | Routers' own admin login; issue chsrisi/order-checker#100 |
 | Q8 tracker tab | Order-checker shows routers' tracking | Parked, out of scope here |
 | Q9 | Proof-of-delivery photo per checkpoint | Backend accepts `proof` photos; no button in the app yet |
 | Q10 | Retention | Nothing is deleted yet |

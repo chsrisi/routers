@@ -24,6 +24,11 @@ under 32 characters and a non-PostgreSQL DATABASE_URL; always, OPS_START must be
 A setting is read from `/run/secrets/<name>`, then `SECRETS_DIR` or `backend/.secrets/<name>`,
 then the environment (`src/config.py`).
 
+**Route plans** (`domain/routing.py`, `services/routing_service.py`): every route answer has a
+`plan` (`provider`, `legs[{distance_m, duration_s}]`, totals); `POST /api/admin/routes/plan`
+previews stops being edited. Today the provider is `straight`: crow-flies legs at 25 km/h plus
+2 minutes a stop (an estimate); the Google Routes API is the next provider (plan T1.3).
+
 **Code layout** (`docs/CODE_RULES.md`): `routers/` → `services/` → `services/queries/` (all SQL)
 and `services/managers/` (`conn_mgr`, the consoles' sockets); `models/` (`common`, `orm`, `api`);
 `domain/` (pure: `detect`, `geo`, `shifts`). Errors carry a code (`docs/API.md`).
@@ -31,7 +36,8 @@ and `services/managers/` (`conn_mgr`, the consoles' sockets); `models/` (`common
 ## 2. Data model (`backend/src/models/orm.py`)
 
 devices (key hash, last heartbeat/point) · places (kind, radius, watched, max dwell, geom) ·
-routes → route_stops (ordered checkpoints, position copied) · shifts (day, started/ended by,
+routes (`source` `local` | `oc`, `external_id`; routes from order-checker are read-only, 409
+`route_read_only`) → route_stops (ordered checkpoints, position copied, `external_id`) · shifts (day, started/ended by,
 route, odometer and fuel readings, gps_km, summary) · points (geom, accuracy, speed, mock) ·
 heartbeats · device_events · photos (files under PHOTO_DIR) · flags (unique per shift + key,
 review status and note).
@@ -97,7 +103,9 @@ size, language English/Indonesian, log out). Pages from `nav.ts`:
 Live (map, van, trail, route, places, phone health, open flags, feed, desktop notifications for
 high flags), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
 events, flag review, give a route, end), Flags (by status), Places (click the map), Routes
-(places or map clicks, reorder), Devices (key shown once, rotate, disable). Times are shown in
+(the fallback editor until order-checker builds routes: map clicks or known places, drag a pin,
+reorder, radius; each leg's distance and time; "Use today" gives the route to every open shift),
+Devices (key shown once, rotate, disable). Times are shown in
 OPS_TZ (`/api/meta`).
 
 ## 7. Checks (definition of done)
