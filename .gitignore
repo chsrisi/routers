@@ -1,18 +1,52 @@
-.env
+# Secrets: never commit real environment files, keys or secret files
+**/.env
+**/.env.*
 *.env
+!**/.env.example
+!**/.env.*.example
 !*.env.example
-__pycache__/
+**/.secrets/
+keys/
+**/*.key
+**/*.jks
+keystore.properties
+
+# Python
+**/__pycache__/
+**/*.pyc
 .venv/
 .pytest_cache/
 .ruff_cache/
+.coverage
 backend/data/
+backend/logs/
+
+# Node
 node_modules/
 dist/
 *.tsbuildinfo
+
+# Android / Gradle
 .gradle/
-build/
+**/build/
 local.properties
 *.apk
-*.jks
+
+# Editors and OS files
 .idea/
+**/*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+**/*~
+
+# Reference checkouts (order-checker), read-only
+ref/
+
+# code-review-graph: graph.db is local (absolute paths, rebuilt by its hooks)
+.code-review-graph/
+# Claude Code: shared agent setup is tracked (CLAUDE.md, .mcp.json, .claude/settings.json,
+# .claude/skills/); personal overrides and worktrees are not
+.claude/settings.local.json
 .claude/worktrees/

@@ -1,0 +1,4 @@
+# gitleaks config (as in order-checker). The default rules; add an allowlist entry only with
+# its reason beside it.
+[extend]
+useDefault = true
