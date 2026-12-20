@@ -26,6 +26,13 @@ class Base(DeclarativeBase):
     pass
 
 
+def row(obj: Any, *exclude: str) -> dict[str, Any]:
+    """A table row as a plain dict (no geometry, no secrets). Call it while the row is still
+    attached to its session (queries return these dicts, not live rows)."""
+    skip = {"geom", "key_hash", *exclude}
+    return {c.key: getattr(obj, c.key) for c in obj.__table__.columns if c.key not in skip}
+
+
 def _now() -> Any:
     return mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 

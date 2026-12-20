@@ -1,7 +1,11 @@
-from datetime import datetime
+"""Request schemas (as order-checker's models/api.py). A change here regenerates
+`openapi/*.json`; anything under `/api/device/*` only grows (tests/test_device_contract.py)."""
+
 from typing import Any
 
 from pydantic import AwareDatetime, BaseModel, Field
+
+from src.models.common import FLAG_STATUS_PATTERN
 
 
 class LoginIn(BaseModel):
@@ -104,15 +108,5 @@ class ShiftPatch(BaseModel):
 
 
 class FlagPatch(BaseModel):
-    status: str = Field(pattern="^(open|explained|confirmed|dismissed)$")
+    status: str = Field(pattern=FLAG_STATUS_PATTERN)
     review_note: str = ""
-
-
-def row(obj: Any, *exclude: str) -> dict[str, Any]:
-    """A table row as a plain dict (no geometry, no secrets)."""
-    skip = {"geom", "key_hash", *exclude}
-    return {c.key: getattr(obj, c.key) for c in obj.__table__.columns if c.key not in skip}
-
-
-def iso(t: datetime | None) -> str | None:
-    return t.isoformat() if t else None

@@ -1,17 +1,36 @@
+"""The FastAPI app: logging, startup rules, error handlers, routers, the scheduler."""
+
 import asyncio
-import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from src.config import settings
-from src.settings_guard import enforce_startup_rules
-from src.routers import admin, device
+from src.exceptions import (
+    CodedHTTPException,
+    DomainException,
+    coded_http_exception_handler,
+    domain_exception_handler,
+)
+from src.logging_config import configure_logging
+from src.routers import (
+    admin_devices,
+    admin_flags,
+    admin_places,
+    admin_routes,
+    admin_shifts,
+    auth,
+    device,
+    meta,
+    websocket,
+)
 from src.services import scheduler
+from src.settings_guard import enforce_startup_rules
+from src.version import VERSION
 
-logging.basicConfig(level=logging.INFO)
+__all__ = ["VERSION", "app"]
 
-VERSION = "0.1.0"
+configure_logging()
 
 
 @asynccontextmanager
@@ -24,15 +43,15 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Routers", version=VERSION, lifespan=lifespan)
+app.add_exception_handler(DomainException, domain_exception_handler)
+app.add_exception_handler(CodedHTTPException, coded_http_exception_handler)
+
 app.include_router(device.router)
-app.include_router(admin.router)
-
-
-@app.get("/api/meta")
-def meta() -> dict:
-    return {
-        "server_version": VERSION,
-        "tz": settings.tz.key,
-        "ops_start": settings.ops_start.strftime("%H:%M"),
-        "ops_end": settings.ops_end.strftime("%H:%M"),
-    }
+app.include_router(auth.router)
+app.include_router(websocket.router)
+app.include_router(admin_devices.router)
+app.include_router(admin_places.router)
+app.include_router(admin_routes.router)
+app.include_router(admin_shifts.router)
+app.include_router(admin_flags.router)
+app.include_router(meta.router)

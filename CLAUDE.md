@@ -106,7 +106,7 @@ treat a TODO item as done unless the maintainer said so.
   out where it was decided (spec question, delta round, plan row).
 - **Bump versions with the change:** the first change to the backend, the console or the
   Android app after its last release bumps its version in the same change (SemVer):
-  `backend/pyproject.toml` (then `uv lock`) and `src/main.py` `VERSION`,
+  `backend/pyproject.toml` (then `uv lock`) and `backend/src/version.py`,
   `frontend/console/package.json` (and `package-lock.json`), `frontend/android/gradle.properties`
   (`rt.versionCode` + 1, never reused, and `rt.versionName`). Later changes before the next
   release keep it, unless they make it a bigger bump. CI's `versions` job

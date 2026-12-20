@@ -2,10 +2,11 @@
 
 A value is looked up as in order-checker (`docs/OPERATIONS.md` "Secret management"):
 
-1. `SECRETS_DIR/<key>` when SECRETS_DIR is set
-2. the Docker secret `/run/secrets/<key>`
-3. `backend/.secrets/<key>` or `./.secrets/<key>` (local runs)
-4. the environment variable, then the default
+1. the Docker secret `/run/secrets/<key>`
+2. `SECRETS_DIR/<key>` when SECRETS_DIR is set, else `backend/.secrets/<key>` or
+   `./.secrets/<key>` (local runs). Tests and the migration gate set SECRETS_DIR to an empty
+   place, so a developer's local secrets never steer them at a real database.
+3. the environment variable, then the default
 
 Keys are looked up in lower case as files (`database_url`), upper case in the environment.
 """
@@ -25,15 +26,13 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 
 def _secret_paths(key: str) -> list[Path]:
     name = key.lower()
-    paths = [
-        Path("/run/secrets") / name,
-        BACKEND_DIR / ".secrets" / name,
-        Path.cwd() / ".secrets" / name,
-    ]
     secrets_dir = os.getenv("SECRETS_DIR")
-    if secrets_dir:
-        paths.insert(0, Path(secrets_dir) / name)
-    return paths
+    local = (
+        [Path(secrets_dir) / name]
+        if secrets_dir
+        else [BACKEND_DIR / ".secrets" / name, Path.cwd() / ".secrets" / name]
+    )
+    return [Path("/run/secrets") / name, *local]
 
 
 @overload

@@ -68,3 +68,13 @@ def test_empty_secret_file_falls_back_to_environment(tmp_path, monkeypatch):
     assert get_config_value("ADMIN_PASSWORD") == "from-env"
     monkeypatch.delenv("ADMIN_PASSWORD")
     assert get_config_value("ADMIN_PASSWORD", "fallback") == "fallback"
+
+
+def test_secrets_dir_replaces_the_local_secret_files(tmp_path, monkeypatch):
+    """Tests and the migration gate set SECRETS_DIR, so backend/.secrets/ is not read."""
+    from src.config import _secret_paths
+
+    monkeypatch.setenv("SECRETS_DIR", str(tmp_path))
+    paths = _secret_paths("DATABASE_URL")
+    assert tmp_path / "database_url" in paths
+    assert not any(".secrets" in str(p) for p in paths)

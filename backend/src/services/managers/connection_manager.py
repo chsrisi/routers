@@ -1,4 +1,5 @@
-"""WebSocket fan-out to open consoles (process-local; one backend process)."""
+"""WebSocket fan-out to open consoles (as order-checker's connection_manager; process-local, so
+one backend process)."""
 
 import asyncio
 import json
@@ -10,7 +11,7 @@ from fastapi import WebSocket
 log = logging.getLogger(__name__)
 
 
-class LiveHub:
+class ConnectionManager:
     def __init__(self) -> None:
         self.sockets: set[WebSocket] = set()
 
@@ -25,12 +26,13 @@ class LiveHub:
         if not self.sockets:
             return
         data = json.dumps(message, default=str)
+        targets = list(self.sockets)
         results = await asyncio.gather(
-            *(ws.send_text(data) for ws in list(self.sockets)), return_exceptions=True
+            *(ws.send_text(data) for ws in targets), return_exceptions=True
         )
-        for ws, res in zip(list(self.sockets), results, strict=False):
+        for ws, res in zip(targets, results, strict=True):
             if isinstance(res, Exception):
                 self.disconnect(ws)
 
 
-hub = LiveHub()
+conn_mgr = ConnectionManager()

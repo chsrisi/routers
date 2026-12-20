@@ -1,6 +1,6 @@
 [project]
 name = "routers-backend"
-version = "0.1.0"
+version = "0.2.0"
 description = "Routers: van GPS tracking, telemetry and route checks (internal)"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -20,16 +20,30 @@ dev = [
     "httpx>=0.28.1",
     "pytest>=9.0.0",
     "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.0.0",
     "ruff>=0.14.0",
     "ty>=0.0.61",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --cov=src --cov-report=term-missing -m 'not smoke'"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
-markers = ["integration: requires PostgreSQL with PostGIS (TEST_DATABASE_URL)"]
+markers = [
+    "integration: requires PostgreSQL with PostGIS (TEST_DATABASE_URL)",
+    "smoke: against a running backend (SMOKE_BASE_URL); deselected by default, run with -m smoke",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 55
 
 [tool.ruff]
 line-length = 100

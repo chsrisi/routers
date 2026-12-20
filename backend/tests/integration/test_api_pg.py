@@ -1,19 +1,11 @@
-import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from tests.integration.factories import admin_headers as admin
+from tests.integration.factories import cid
+
 pytestmark = pytest.mark.integration
-
-
-def cid():
-    return str(uuid.uuid4())
-
-
-def admin(client):
-    r = client.post("/api/auth/login", json={"username": "admin", "password": "test-pass"})
-    assert r.status_code == 200
-    return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
 def test_full_day_flow(client):

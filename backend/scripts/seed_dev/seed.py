@@ -1,6 +1,7 @@
-"""Play a made-up day of the van through the API, for demos and console checks.
+"""Play a made-up day of the van through the API, for demos and console checks (the mock the
+maintainer reviews, CLAUDE.md). Run against a local backend only:
 
-    uv run python -m scripts.simulate --base http://localhost:8000 --password <admin password>
+    uv run python -m scripts.seed_dev --base http://localhost:8000 --password <admin password>
 
 Creates (once) a demo phone, three places (depot warehouse, operations, far warehouse, the
 last two watched), a route, then sends a shift that started 3 hours ago: a long stay at the
@@ -13,12 +14,25 @@ import math
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from urllib.parse import urlparse
+
 import httpx
 
 DEPOT = (-6.2000, 106.8000)
 OPS = (-6.2105, 106.8160)  # ~15 min drive
 FAR = (-6.5900, 106.7900)  # ~2 h away
 ODD = (-6.2060, 106.8350)  # nowhere known
+
+
+# Order-checker's production server is on this LAN and routers will share it (Q12): never seed
+# it. Extend this set if the production address changes.
+PRODUCTION_HOSTS = {"192.168.1.50"}
+
+
+def refuse_production(base: str) -> None:
+    host = urlparse(base).hostname or ""
+    if host in PRODUCTION_HOSTS:
+        raise SystemExit(f"refusing to seed {host}: that is the production server")
 
 
 def cid() -> str:
@@ -35,6 +49,7 @@ def main() -> None:
     ap.add_argument("--username", default="admin")
     ap.add_argument("--password", default="admin")
     args = ap.parse_args()
+    refuse_production(args.base)
     c = httpx.Client(base_url=args.base, timeout=30)
     tok = c.post("/api/auth/login", json={"username": args.username, "password": args.password})
     tok.raise_for_status()

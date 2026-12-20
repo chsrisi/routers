@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from src.config import settings
-from src.geo import haversine_m
+from src.domain.geo import haversine_m
 
 
 @dataclass(frozen=True)
