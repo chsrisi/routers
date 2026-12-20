@@ -41,8 +41,12 @@ Keep `APP_ENV=development` (set in `.env.example`) for local work. If `APP_ENV` 
    then fix every red item on the setup card (location "Allow all the time", notifications, exact
    alarms, no battery optimisation). From then on the shift starts by itself at 08:00.
 
-Demo data without a phone, against a local backend only:
-`cd backend && uv run python -m scripts.seed_dev --base http://127.0.0.1:8000 --password <admin password>`.
+Demo data without a phone, against a local backend only (`cd backend` first):
+
+- `uv run python -m scripts.seed_dev --base http://127.0.0.1:8000 --password <admin password>`:
+  a past shift with flags, sent at once.
+- `uv run python -m scripts.simulate_delivery --base http://127.0.0.1:8000 --password <admin password>`:
+  a delivery run in real time for the live map (random drop-offs; `--help` for the options).
 
 ## Development checks
 

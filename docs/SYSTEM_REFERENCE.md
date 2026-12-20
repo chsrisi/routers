@@ -92,7 +92,7 @@ GPS km: fixes with accuracy ≤ 60 m, not mock, without jumps over 160 km/h.
 
 ## 6. Console
 
-`AppShell` (top bar on a desktop, menu drawer on a phone; account menu: theme light/dark/system,
+`AppShell` (red brand; top bar on a desktop, menu drawer on a phone; account menu: theme light/dark/system,
 size, language English/Indonesian, log out). Pages from `nav.ts`:
 Live (map, van, trail, route, places, phone health, open flags, feed, desktop notifications for
 high flags), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
@@ -116,4 +116,8 @@ OPS_TZ (`/api/meta`).
 - Images: `podman build --build-context console=../console frontend/web`, then `nginx -t` in
   it after the template's envsubst step; `docker compose -f backend/compose.yaml config --quiet`.
 - Demo data against a local backend (never production): `cd backend && uv run python -m
-  scripts.seed_dev --base http://127.0.0.1:8000 --password <admin password>`.
+  scripts.seed_dev --base http://127.0.0.1:8000 --password <admin password>` (a past shift, all at
+  once), or `uv run python -m scripts.simulate_delivery --base http://127.0.0.1:8000 --password
+  <admin password>` (a live delivery run in real time: random drop-offs near the map centre, a fix
+  every 5 s, batches every 10 s, a heartbeat a minute, on the device "Simulated phone";
+  `--speedup`, `--stops`, `--dwell`, `--seed`, `--end-shift`).

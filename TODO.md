@@ -48,10 +48,6 @@ Contents: [1. Before the PoC is used for real](#1-before-the-poc-is-used-for-rea
   Evidence: SYSTEM_REFERENCE §7 checks pass; the OpenAPI document is identical to the PoC's; the
   full compose stack ran locally. For the maintainer: review the console (mock running, see the
   hand-over), then merge into `dev`.
-- ✔? **Console look** now follows order-checker (Naive's green primary, light/dark/system theme,
-  size and language in the account menu) instead of the PoC's blue. Keep, or bring the blue back?
-- ❓ **Lora font** (`@fontsource/lora`, order-checker's console font): a new runtime dependency,
-  not added. Add it?
 
 ## 4. Backlog
 
@@ -60,7 +56,11 @@ Contents: [1. Before the PoC is used for real](#1-before-the-poc-is-used-for-rea
 - Retention job (spec §7) and a viewed-by audit log
 - Release signing key for the APK (CI signing, RT_* secrets); R8 with keep rules; OTA updates like
   order-checker (`backend/scripts/publish_client_release.py`, `android/.../updater/` are scaffolds)
-- Repository settings (maintainer): `dev` as the default branch, branch protection with `ci-ok`
+- QR enrollment of a phone (asked 2026-12-20): the console shows a one-time code as a QR, the app
+  scans it instead of typing the key, as order-checker's device enrollment. Needs a camera
+  scanner in the app (CameraX + zxing-cpp, order-checker's `feat/camera-scan`) and a QR encoder
+  in the console: new runtime dependencies, so it waits for the maintainer's decision
+- Repository settings (maintainer, in progress): `dev` as the default branch, branch protection with `ci-ok`
   as the only required check, push `dev` and the feature branch when ready
 - Response models for the API so the contracts cover responses (CODE_RULES §3 R1)
 - Console: every text through `i18n/` (en, id); the app's strings likewise (CODE_RULES §3 R2)
