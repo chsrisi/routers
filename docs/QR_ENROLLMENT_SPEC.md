@@ -2,7 +2,9 @@
 
 > Planning flow step 1 (CLAUDE.md). Checked against routers `0ae9470` (branch
 > `feat/project-structure`), order-checker `ca9c78c` (`ref/`, its device enrollment) and
-> order-checker `c2cf128` (branch `feat/camera-scan`, its camera scanning). No code changes yet.
+> order-checker `c2cf128` (branch `feat/camera-scan`, its camera scanning; draft PR #99 to `dev`,
+> not merged and still changing in T23.4–T23.6: re-check the copied files against it, or against
+> `dev` once merged, before T1.3). No code changes yet.
 > Maintainer, 2026-12-20: "continue with the spec, new deps are accepted" (CameraX, zxing-cpp,
 > a QR encoder in the console).
 

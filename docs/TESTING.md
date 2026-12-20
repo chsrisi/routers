@@ -31,7 +31,7 @@
   photos work, but live frame analysis can't be tested on the emulator.
 - **Reference:** if routers ever reads codes with the camera (for example proof of delivery, Q9),
   order-checker's camera scanning is the model: CameraX 1.7.0 + zxing-cpp (its
-  `docs/CAMERA_SCAN_SPEC.md`, branch `feat/camera-scan`). Today routers uses the camera only for
+  `docs/CAMERA_SCAN_SPEC.md`, branch `feat/camera-scan`, draft PR #99). Today routers uses the camera only for
   photos, through the system camera app.
 
 ## Continuous integration
