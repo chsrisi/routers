@@ -1,4 +1,4 @@
-# System reference (v0.1.0, PoC)
+# System reference (v0.2.0, PoC in order-checker's structure)
 
 Current behaviour. The code wins when this and the code disagree.
 
@@ -6,14 +6,29 @@ Current behaviour. The code wins when this and the code disagree.
 
 ```text
 frontend/android  Kotlin + Compose, the operations phone   ─┐  /api/device/*  (device key)
-frontend/console  Vue 3 + Naive UI + Leaflet, behind nginx ─┤  /api/admin/*, /api/auth/login, WS /api/admin/ws (admin token)
+frontend/console  Vue 3 + Naive UI + Leaflet               ─┤  /api/admin/*, /api/auth/login, WS /api/admin/ws (admin token)
+frontend/web      nginx image: serves the console, proxies /api
 backend           FastAPI + SQLAlchemy + Alembic           ─┴─ PostgreSQL 17 + PostGIS
 ```
 
-`compose.yaml`: `db` (postgis/postgis), `server` (backend), `console` (nginx, port 8090, proxies
-`/api` incl. WebSocket). The phone's server address is the console's address.
+`backend/compose.yaml`: `db` (postgis/postgis, `init-scripts/20_routers.sql` creates the app role
+`routers_app`), `server` (backend; settings from `.env`, sensitive ones as file secrets),
+`console` (the `frontend/web` image, port `WEB_PORT` 8090, proxies `/api` incl. WebSocket).
+Overrides: `compose.prod.yaml` (APP_ENV=production, secrets from `.secrets/` files, no DB port),
+`compose.test.yaml` (the test suite), `compose.tunnel.yaml` (Cloudflare tunnel, not in use). The
+phone's server address is the console's address.
 
-## 2. Data model (`backend/src/models.py`)
+**Startup rules** (`src/settings_guard.py`): under production rules (APP_ENV `production` or
+`staging`, or unset) the server refuses placeholder ADMIN_PASSWORD or SECRET_KEY, a SECRET_KEY
+under 32 characters and a non-PostgreSQL DATABASE_URL; always, OPS_START must be before OPS_END.
+A setting is read from `/run/secrets/<name>`, then `SECRETS_DIR` or `backend/.secrets/<name>`,
+then the environment (`src/config.py`).
+
+**Code layout** (`docs/CODE_RULES.md`): `routers/` → `services/` → `services/queries/` (all SQL)
+and `services/managers/` (`conn_mgr`, the consoles' sockets); `models/` (`common`, `orm`, `api`);
+`domain/` (pure: `detect`, `geo`, `shifts`). Errors carry a code (`docs/API.md`).
+
+## 2. Data model (`backend/src/models/orm.py`)
 
 devices (key hash, last heartbeat/point) · places (kind, radius, watched, max dwell, geom) ·
 routes → route_stops (ordered checkpoints, position copied) · shifts (day, started/ended by,
@@ -37,6 +52,11 @@ Every phone item carries a `client_id` UUID: a resent batch is ignored.
 
 ## 4. Phone
 
+Packages (`frontend/android/.../routers/`): `core`, `settings`, `net`, `shift`, `tracker`,
+`photos`, `ui`, `updater` (`docs/CODE_RULES.md` §2.2). Debug builds install as
+`com.bakingholic.routers.debug` and prefill `http://10.0.2.2:8090`; release builds need the
+signing key (`keystore.properties` or `RT_*`) unless `-Prt.unsignedRelease=true`.
+
 - `TrackerService`: GPS fixes every 5 s (network every 30 s as fallback), kept by `Sampler`
   (10 s while moving, else 20 m or 60 s); heartbeat every 60 s; GPS on/off receiver; mock
   detection; uploads every 20 s (`/ingest` batches of 300, then photos, then a pending end);
@@ -48,7 +68,7 @@ Every phone item carries a `client_id` UUID: a resent batch is ignored.
 - Photos: camera → shrunk to ~1600 px → queued with kind, value (km or fuel level), time and
   last known position.
 
-## 5. Detection (`backend/src/services/detect.py`, pure)
+## 5. Detection (`backend/src/domain/detect.py`, pure)
 
 Recomputed for the whole shift on each ingest, photo, console view and every minute for open
 shifts. Flags are upserted by key; their review is never overwritten.
@@ -72,6 +92,8 @@ GPS km: fixes with accuracy ≤ 60 m, not mock, without jumps over 160 km/h.
 
 ## 6. Console
 
+`AppShell` (top bar on a desktop, menu drawer on a phone; account menu: theme light/dark/system,
+size, language English/Indonesian, log out). Pages from `nav.ts`:
 Live (map, van, trail, route, places, phone health, open flags, feed, desktop notifications for
 high flags), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
 events, flag review, give a route, end), Flags (by status), Places (click the map), Routes
@@ -80,8 +102,18 @@ OPS_TZ (`/api/meta`).
 
 ## 7. Checks (definition of done)
 
-- Backend: `uv run ruff check . && uv run ruff format --check . && uv run ty check`,
-  `uv run alembic check`, `TEST_DATABASE_URL=… uv run pytest` (PostGIS, a `*_test` database)
-- Console: `npm test && npm run build` (vue-tsc included)
-- Android: `./gradlew lintDebug testDebugUnitTest assembleDebug` (lint errors fail the build)
-- Demo data: `uv run python -m scripts.simulate --password <admin password>`
+- Backend (from `backend/`): `uv run ruff check src tests alembic scripts && uv run ruff format
+  --check src tests alembic scripts && uv run ty check`, then
+  `TEST_DATABASE_URL=postgresql+psycopg://postgres:pg@localhost:55432/routers_test uv run pytest`
+  (PostGIS, a local `*_test` database; coverage must stay ≥ 55 %). Includes the device contract,
+  route guards, OpenAPI exports, layering, event loop, nginx and compose tests.
+- Migrations changed: `TEST_DATABASE_URL=… scripts/ci_migration_gate.sh`.
+- Console (from `frontend/console/`): `npm run lint && npm run check:api && npm run typecheck &&
+  npm test && npm run build`. After a deliberate API change: backend `PYTHONPATH=.:tests uv run
+  python tests/test_openapi_exports.py --write`, then `npm run gen:api`.
+- Android (from `frontend/android/`): `./gradlew lintDebug testDebugUnitTest assembleDebug`
+  (lint errors fail the build); `assembleRelease -Prt.unsignedRelease=true` as in CI.
+- Images: `podman build --build-context console=../console frontend/web`, then `nginx -t` in
+  it after the template's envsubst step; `docker compose -f backend/compose.yaml config --quiet`.
+- Demo data against a local backend (never production): `cd backend && uv run python -m
+  scripts.seed_dev --base http://127.0.0.1:8000 --password <admin password>`.
