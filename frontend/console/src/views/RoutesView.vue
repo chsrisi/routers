@@ -17,7 +17,7 @@ let map: L.Map | null = null
 const layers = L.layerGroup()
 
 async function load() {
-  ;[routes.value, places.value] = await Promise.all([api<Route[]>('/api/admin/routes'), api<Place[]>('/api/admin/places')])
+  ;[routes.value, places.value] = await Promise.all([api().get<Route[]>('/api/admin/routes'), api().get<Place[]>('/api/admin/places')])
   draw()
 }
 function draw() {
@@ -51,13 +51,13 @@ async function save() {
   const r = editing.value!
   if (!r.name || !r.stops.length) return msg.warning('A name and at least one checkpoint')
   const body = { name: r.name, stops: r.stops.map(({ place_id, name, lat, lng, radius_m }) => ({ place_id, name, lat, lng, radius_m })) }
-  if (r.id) await api(`/api/admin/routes/${r.id}`, { method: 'PUT', body })
-  else await api('/api/admin/routes', { body })
+  if (r.id) await api().put(`/api/admin/routes/${r.id}`, body)
+  else await api().post('/api/admin/routes', body)
   editing.value = null
   await load()
 }
 async function remove(r: Route) {
-  await api(`/api/admin/routes/${r.id}`, { method: 'DELETE' })
+  await api().delete(`/api/admin/routes/${r.id}`)
   await load()
 }
 function edit(r: Route) {
@@ -74,7 +74,7 @@ onMounted(load)
     <div style="display: grid; gap: 8px; align-content: start">
       <NCard v-if="editing" size="small" :title="editing.id ? 'Edit route' : 'New route'">
         <NInput v-model:value="editing.name" placeholder="Route name" style="margin-bottom: 8px" />
-        <NSelect placeholder="Add a known place…" :options="places.map((p) => ({ label: p.name, value: p.id }))" :value="null" @update:value="addPlace" style="margin-bottom: 8px" />
+        <NSelect placeholder="Add a known place…" :options="places.map((p) => ({ label: p.name, value: p.id }))" :value="null" style="margin-bottom: 8px" @update:value="addPlace" />
         <div v-for="(s, i) in editing.stops" :key="i" style="display: flex; gap: 4px; align-items: center; margin-bottom: 4px">
           <strong>{{ i + 1 }}.</strong>
           <NInput v-model:value="s.name" size="small" />

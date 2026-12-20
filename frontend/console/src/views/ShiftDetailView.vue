@@ -40,10 +40,10 @@ const van = L.marker([0, 0], { icon: vanIcon(false) })
 
 async function load() {
   const [d, t, r, p] = await Promise.all([
-    api<ShiftDetail>(`/api/admin/shifts/${props.id}`),
-    api<{ points: TrackPoint[] }>(`/api/admin/shifts/${props.id}/track`),
-    api<Route[]>('/api/admin/routes'),
-    api<Place[]>('/api/admin/places'),
+    api().get<ShiftDetail>(`/api/admin/shifts/${props.id}`),
+    api().get<{ points: TrackPoint[] }>(`/api/admin/shifts/${props.id}/track`),
+    api().get<Route[]>('/api/admin/routes'),
+    api().get<Place[]>('/api/admin/places'),
   ])
   detail.value = d
   track.value = t.points.filter((x) => !x.accuracy || x.accuracy <= 60)
@@ -94,7 +94,7 @@ const routeId = computed({
   set: (v: number | null) => void setRoute(v),
 })
 async function setRoute(v: number | null) {
-  await api(`/api/admin/shifts/${props.id}`, { method: 'PATCH', body: v == null ? { clear_route: true } : { route_id: v } })
+  await api().patch(`/api/admin/shifts/${props.id}`, v == null ? { clear_route: true } : { route_id: v })
   msg.success('Route set')
   await load()
 }
@@ -105,7 +105,7 @@ function endShift() {
     positiveText: 'End shift',
     negativeText: 'Cancel',
     onPositiveClick: async () => {
-      await api(`/api/admin/shifts/${props.id}/end`, { body: {} })
+      await api().post(`/api/admin/shifts/${props.id}/end`, {})
       await load()
     },
   })

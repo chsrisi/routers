@@ -14,11 +14,10 @@ const session = useSession()
 const live = useLive()
 await session.restore()
 try {
-  setTimeZone((await api<{ tz: string }>('/api/meta')).tz)
+  setTimeZone((await api().get<{ tz: string }>('/api/meta')).tz)
 } catch {
   /* browser time zone */
 }
-window.addEventListener('rt-logout', () => session.logout())
 watch(
   () => session.loggedIn,
   (inn) => {
@@ -30,6 +29,5 @@ watch(
   },
   { immediate: true },
 )
-router.beforeEach((to) => (to.name !== 'login' && !session.loggedIn ? { name: 'login' } : true))
 app.use(router)
 app.mount('#app')

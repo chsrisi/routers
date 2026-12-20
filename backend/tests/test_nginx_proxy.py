@@ -25,20 +25,29 @@ def test_api_is_proxied_with_websocket_upgrade():
 
 
 def test_every_console_api_call_goes_through_api():
-    calls = re.compile(r"""\b(?:api|http)\.(?:get|post|put|patch|delete)\w*\(\s*['"`](/[^'"`]*)""")
+    # api().get('/api/...'), api().post<T>(`/api/...`), ... (frontend/console/src/api/index.ts)
+    calls = re.compile(
+        r"""\bapi\(\)\.(?:get|post|put|patch|delete)(?:<[^>]*>)?\(\s*['"`](/[^'"`]*)"""
+    )
+    found = 0
     for path in CONSOLE_SRC.rglob("*"):
         if path.suffix not in {".ts", ".vue"} or ".test." in path.name:
             continue
         for match in calls.finditer(path.read_text(encoding="utf-8")):
             assert match.group(1).startswith("/api/"), f"{path.name}: {match.group(1)}"
+            found += 1
+    assert found > 10, "no console API calls found: has the call form changed?"
 
 
 def test_no_console_page_starts_with_api():
-    router = next(CONSOLE_SRC.rglob("router*"))
-    files = [router] if router.is_file() else list(router.rglob("*.ts"))
-    for f in files:
-        for page in re.findall(r"path:\s*'([^']*)'", f.read_text(encoding="utf-8")):
-            assert not page.startswith("/api"), page
+    """Pages come from nav.ts (page('name', '/path', ...)) and router/index.ts (path: '...')."""
+    nav = re.findall(r"page\('\w+', '([^']*)'", (CONSOLE_SRC / "nav.ts").read_text("utf-8"))
+    router = re.findall(
+        r"path:\s*'([^']*)'", (CONSOLE_SRC / "router" / "index.ts").read_text("utf-8")
+    )
+    assert nav and router
+    for page in nav + router:
+        assert not page.startswith("/api"), page
 
 
 def test_vite_dev_proxy_matches_nginx():

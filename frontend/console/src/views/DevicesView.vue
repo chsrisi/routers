@@ -12,19 +12,19 @@ const name = ref('Operations phone')
 const driver = ref('')
 const shownKey = ref<{ name: string; key: string } | null>(null)
 async function load() {
-  devices.value = await api<Device[]>('/api/admin/devices')
+  devices.value = await api().get<Device[]>('/api/admin/devices')
 }
 async function create() {
-  const d = await api<Device>('/api/admin/devices', { body: { name: name.value, driver_name: driver.value } })
+  const d = await api().post<Device>('/api/admin/devices', { name: name.value, driver_name: driver.value })
   shownKey.value = { name: d.name, key: d.key! }
   await load()
 }
 async function rotate(d: Device) {
-  const r = await api<Device>(`/api/admin/devices/${d.id}/rotate-key`, { body: {} })
+  const r = await api().post<Device>(`/api/admin/devices/${d.id}/rotate-key`, {})
   shownKey.value = { name: r.name, key: r.key! }
 }
 async function patch(d: Device, body: Partial<Device>) {
-  await api(`/api/admin/devices/${d.id}`, { method: 'PATCH', body })
+  await api().patch(`/api/admin/devices/${d.id}`, body)
   msg.success('Saved')
   await load()
 }

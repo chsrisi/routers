@@ -10,7 +10,7 @@ const status = ref<'open' | 'explained' | 'confirmed' | 'dismissed' | ''>('open'
 const flags = ref<Flag[]>([])
 const live = useLive()
 async function load() {
-  flags.value = await api<Flag[]>(`/api/admin/flags?status=${status.value}`)
+  flags.value = await api().get<Flag[]>(`/api/admin/flags?status=${status.value}`)
 }
 onMounted(load)
 watch(status, load)

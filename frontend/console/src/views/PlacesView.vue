@@ -17,7 +17,7 @@ const layers = L.layerGroup()
 const kinds = ['depot', 'operations', 'warehouse', 'fuel', 'rest', 'customer', 'other'].map((k) => ({ label: k, value: k }))
 
 async function load() {
-  places.value = await api<Place[]>('/api/admin/places')
+  places.value = await api().get<Place[]>('/api/admin/places')
   draw()
 }
 function draw() {
@@ -40,13 +40,13 @@ async function save() {
   const p = editing.value
   if (!p?.name || p.lat == null) return msg.warning('Name and a map position are needed')
   const body = { name: p.name, kind: p.kind, lat: p.lat, lng: p.lng, radius_m: p.radius_m, watched: p.watched, max_dwell_min: p.max_dwell_min, notes: p.notes ?? '' }
-  if (p.id) await api(`/api/admin/places/${p.id}`, { method: 'PUT', body })
-  else await api('/api/admin/places', { body })
+  if (p.id) await api().put(`/api/admin/places/${p.id}`, body)
+  else await api().post('/api/admin/places', body)
   editing.value = null
   await load()
 }
 async function remove(p: Place) {
-  await api(`/api/admin/places/${p.id}`, { method: 'DELETE' })
+  await api().delete(`/api/admin/places/${p.id}`)
   await load()
 }
 function edit(p: Place) {

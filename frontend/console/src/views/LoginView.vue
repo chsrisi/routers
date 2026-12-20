@@ -3,6 +3,7 @@ import { NButton, NCard, NForm, NFormItem, NInput, useMessage } from 'naive-ui'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSession } from '../stores/session'
+import { errorText } from '../lib/errors'
 
 const session = useSession()
 const router = useRouter()
@@ -17,7 +18,7 @@ async function submit() {
     await session.login(username.value, password.value)
     await router.push('/')
   } catch (e) {
-    msg.error(String(e))
+    msg.error(errorText(e))
   } finally {
     busy.value = false
   }

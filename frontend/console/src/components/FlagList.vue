@@ -5,6 +5,7 @@ import { NButton, NEmpty, NInput, NPopover, NTag, useMessage } from 'naive-ui'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '../api'
+import { errorText } from '../lib/errors'
 import { hhmm, severityType } from '../lib/format'
 import type { Flag } from '../types'
 
@@ -15,11 +16,11 @@ const note = ref('')
 
 async function review(f: Flag, status: Flag['status']) {
   try {
-    const updated = await api<Flag>(`/api/admin/flags/${f.id}`, { method: 'PATCH', body: { status, review_note: note.value } })
+    const updated = await api().patch<Flag>(`/api/admin/flags/${f.id}`, { status, review_note: note.value })
     note.value = ''
     emit('reviewed', updated)
   } catch (e) {
-    msg.error(String(e))
+    msg.error(errorText(e))
   }
 }
 </script>
