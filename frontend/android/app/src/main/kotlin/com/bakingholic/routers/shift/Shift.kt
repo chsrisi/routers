@@ -1,13 +1,18 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.shift
 
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.bakingholic.routers.core.Schedule
+import com.bakingholic.routers.core.Store
+import com.bakingholic.routers.settings.Prefs
+import com.bakingholic.routers.tracker.Telemetry
+import com.bakingholic.routers.tracker.TrackerService
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 /** Opening and closing the shift on the phone. The phone's state is the truth for tracking;
  *  the server is told as soon as it can be (startPending / endPending). */

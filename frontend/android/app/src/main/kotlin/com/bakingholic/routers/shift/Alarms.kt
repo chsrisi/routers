@@ -1,4 +1,4 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.shift
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -6,6 +6,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.bakingholic.routers.core.Schedule
+import com.bakingholic.routers.core.Store
+import com.bakingholic.routers.settings.Prefs
 import java.time.ZonedDateTime
 
 /** Exact alarms: one at the start of operations, one at the end, and a 15-minute watchdog that

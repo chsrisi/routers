@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Signing material never enters git (as order-checker)
+keystore.properties
+*.p12
+*.jks
+*.keystore
+# Build outputs copied out of build/ (never committed)
+*.apk
+*.aab
+*.idsig

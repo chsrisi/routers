@@ -1,3 +1,6 @@
+# Approved dependencies only (as order-checker; CLAUDE.md: ask before adding a runtime one):
+# Kotlin, Compose (BOM), AndroidX Activity/Lifecycle, OkHttp, kotlinx.serialization, coroutines.
+# No Firebase or Play services (the platform LocationManager, spec §3.1).
 # Dependencies: Kotlin, Compose (BOM), AndroidX Activity/Lifecycle, OkHttp, kotlinx.serialization,
 # coroutines. No Play services: location comes from the platform LocationManager.
 [versions]

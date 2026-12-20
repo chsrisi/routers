@@ -1,4 +1,4 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.photos
 
 import android.content.Context
 import android.graphics.Bitmap

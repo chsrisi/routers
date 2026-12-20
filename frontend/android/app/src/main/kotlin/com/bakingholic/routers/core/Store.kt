@@ -1,4 +1,4 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.core
 
 import android.content.ContentValues
 import android.content.Context

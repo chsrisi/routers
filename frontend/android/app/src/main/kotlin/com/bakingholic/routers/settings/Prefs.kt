@@ -1,8 +1,9 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.settings
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.bakingholic.routers.BuildConfig
 
 /** Settings and the local shift state. SharedPreferences: read synchronously from the service,
  *  the alarm receivers and the UI. */

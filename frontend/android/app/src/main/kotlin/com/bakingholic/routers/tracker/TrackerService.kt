@@ -1,4 +1,4 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.tracker
 
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -19,6 +19,16 @@ import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.bakingholic.routers.MainActivity
+import com.bakingholic.routers.R
+import com.bakingholic.routers.RoutersApp
+import com.bakingholic.routers.core.Store
+import com.bakingholic.routers.net.Api
+import com.bakingholic.routers.net.ApiException
+import com.bakingholic.routers.settings.Prefs
+import com.bakingholic.routers.shift.Alarms
+import com.bakingholic.routers.shift.ShiftControl
+import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,13 +41,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.double
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import java.time.Instant
 
 /**
  * The tracker: a location foreground service that runs for the whole shift. Its permanent

@@ -1,4 +1,4 @@
-package com.bakingholic.routers
+package com.bakingholic.routers.tracker
 
 import android.Manifest
 import android.content.Context
@@ -13,11 +13,12 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.bakingholic.routers.BuildConfig
+import java.time.Instant
+import java.util.UUID
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.time.Instant
-import java.util.UUID
 
 /** Phone health for the heartbeat. */
 object Telemetry {
