@@ -6,7 +6,7 @@ import AppShell from './components/AppShell.vue'
 import { useSession } from './stores/session'
 import { useTheme } from './lib/theme'
 import { useSize } from './lib/size'
-import { cssTokens, naiveOverrides } from './lib/tokens'
+import { BRAND, cssTokens, themeOverrides } from './lib/tokens'
 import { useLanguage } from './i18n'
 
 // Theme, size and language as in order-checker's App.vue (docs/CODE_RULES.md §2.4).
@@ -17,11 +17,11 @@ watchEffect(() => {
   document.documentElement.style.colorScheme = resolved.value
   // Naive's status colours as CSS variables, for our own borders and marks.
   const common = resolved.value === 'dark' ? darkTheme.common : lightTheme.common
-  for (const [name, value] of Object.entries({ '--rt-primary': common.primaryColor, '--rt-warning': common.warningColor, '--rt-error': common.errorColor, '--rt-success': common.successColor, '--rt-page-bg': common.bodyColor }))
+  for (const [name, value] of Object.entries({ '--rt-primary': BRAND[resolved.value].primaryColor, '--rt-warning': common.warningColor, '--rt-error': common.errorColor, '--rt-success': common.successColor, '--rt-page-bg': common.bodyColor }))
     document.documentElement.style.setProperty(name, value)
 })
 const { factor } = useSize()
-const overrides = computed(() => naiveOverrides(factor.value))
+const overrides = computed(() => themeOverrides(factor.value, resolved.value))
 watchEffect(() => {
   for (const [name, value] of Object.entries(cssTokens(factor.value))) document.documentElement.style.setProperty(name, value)
 })

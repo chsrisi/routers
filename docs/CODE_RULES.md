@@ -134,7 +134,8 @@ comes from the role's token.
 | Heading inside a page / a card or tray | `class="rt-h3"` / `class="rt-h4"` |
 | Any other length | `calc(Npx * var(--rt-scale, 1))` or a token; hairlines and breakpoints stay px |
 | Borders and fills | `var(--rt-line)`, `--rt-line-soft`, `--rt-line-strong`, `--rt-fill` |
-| Status colours | `var(--rt-primary)`, `--rt-success`, `--rt-warning`, `--rt-error` (follow the theme) |
+| Brand colour | Red (maintainer, 2026-12-20): `BRAND` in `lib/tokens.ts`, per theme; Naive's primary colours and `var(--rt-primary)` follow it |
+| Status colours | `--rt-success`, `--rt-warning`, `--rt-error` (Naive's, follow the theme) |
 | Loading and empty list | `class="rt-loading"` on `NSpin`, `class="rt-empty"` on `NEmpty` |
 | Monospace (keys, ids) | `class="rt-mono"` |
 
@@ -145,7 +146,7 @@ on the map tiles, not on the theme.
 them instead of their own values.
 
 **Text** (both apps): every string belongs in the language files (console `i18n/en.ts` and
-`id.ts`; app `values/strings.xml`). Today most views and screens still carry English inline;
+`id.ts`; app `values/strings.xml`). No web font: the system font stack (maintainer, 2026-12-20: no Lora). Today most views and screens still carry English inline;
 they move page by page (TODO.md backlog). Sentence case for buttons and titles; `…` for an
 ellipsis; `·` between parts of a line; `✕` for a close button; "Close" stays English.
 

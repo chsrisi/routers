@@ -99,3 +99,19 @@ export function cssTokens(factor: number): Record<string, string> {
 export function tokenPx(name: keyof typeof BASE, factor: number): number {
   return Math.round(BASE[name] * factor)
 }
+
+/**
+ * The console's brand colour: red (maintainer, 2026-12-20), per theme. Naive's `primaryColor`
+ * family and `--rt-primary` follow it; the status colours (success, warning, error) stay Naive's.
+ * A deeper crimson than Naive's error red, so a primary button and an error still differ.
+ */
+export const BRAND: Record<'light' | 'dark', { primaryColor: string; primaryColorHover: string; primaryColorPressed: string; primaryColorSuppl: string }> = {
+  light: { primaryColor: '#B3261E', primaryColorHover: '#C9473F', primaryColorPressed: '#8C1D17', primaryColorSuppl: '#C9473F' },
+  dark: { primaryColor: '#E8676A', primaryColorHover: '#EE8588', primaryColorPressed: '#C9474B', primaryColorSuppl: '#EE8588' },
+}
+
+/** Naive's overrides: the size at [factor] plus the brand colour for [theme]. */
+export function themeOverrides(factor: number, theme: 'light' | 'dark'): GlobalThemeOverrides {
+  const sized = naiveOverrides(factor) ?? {}
+  return { ...sized, common: { ...(sized.common ?? {}), ...BRAND[theme] } }
+}
