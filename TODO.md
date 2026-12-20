@@ -56,10 +56,12 @@ Contents: [1. Before the PoC is used for real](#1-before-the-poc-is-used-for-rea
 - Retention job (spec §7) and a viewed-by audit log
 - Release signing key for the APK (CI signing, RT_* secrets); R8 with keep rules; OTA updates like
   order-checker (`backend/scripts/publish_client_release.py`, `android/.../updater/` are scaffolds)
-- QR enrollment of a phone (asked 2026-12-20): the console shows a one-time code as a QR, the app
-  scans it instead of typing the key, as order-checker's device enrollment. Needs a camera
-  scanner in the app (CameraX + zxing-cpp, order-checker's `feat/camera-scan`) and a QR encoder
-  in the console: new runtime dependencies, so it waits for the maintainer's decision
+- QR enrollment of a phone: dependencies accepted 2026-12-20; spec `docs/QR_ENROLLMENT_SPEC.md`
+  waits for answers to E1–E8, then becomes plan step 1
+- Cloudflare tunnel: `backend/compose.tunnel.yaml` is a scaffold (cloudflared with a token file
+  only). Order-checker's fixed-address `tunnel` network with `FORWARDED_ALLOW_IPS` (real client
+  IPs), the Access service token for the phone (`CF-Access-*` headers in the app) and the
+  OPERATIONS "Domain access" guide are not in routers yet; decide with Q12
 - Repository settings (maintainer, in progress): `dev` as the default branch, branch protection with `ci-ok`
   as the only required check, push `dev` and the feature branch when ready
 - Response models for the API so the contracts cover responses (CODE_RULES §3 R1)
