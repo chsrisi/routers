@@ -28,8 +28,8 @@ RUN adduser \
     --uid "${UID}" \
     appuser
 
-# Ensure appuser owns /app and pre-create storage directories for keys and logs
-RUN mkdir -p /app/data/photos && chown -R appuser:appuser /app
+# Ensure appuser owns /app and pre-create the photo and log directories
+RUN mkdir -p /app/data/photos /app/logs && chown -R appuser:appuser /app
 
 
 # Dependencies straight from pyproject.toml with uv: --locked refuses a uv.lock that is out of

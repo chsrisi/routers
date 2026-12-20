@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from src.config import settings
+from src.settings_guard import enforce_startup_rules
 from src.routers import admin, device
 from src.services import scheduler
 
@@ -15,6 +16,7 @@ VERSION = "0.1.0"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    enforce_startup_rules()
     task = asyncio.create_task(scheduler.run()) if settings.run_scheduler else None
     yield
     if task:

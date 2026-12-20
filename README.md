@@ -14,7 +14,10 @@ shift**; the phone shows a permanent notification while it tracks.
 ## Run it
 
 ```bash
+cd backend
 cp .env.example .env        # set passwords, SECRET_KEY, OPS_TZ / OPS_START / OPS_END
+mkdir -p .secrets && openssl rand -base64 32 > .secrets/postgres_password
+openssl rand -base64 32 > .secrets/app_password   # and put it in DATABASE_URL
 docker compose up -d --build
 # console: http://<server>:8090  (log in with ADMIN_USERNAME / ADMIN_PASSWORD)
 ```

@@ -1,0 +1,102 @@
+# Routers stack (layout as in order-checker's backend/compose.yaml). From backend/:
+#
+#   cp .env.example .env            # edit it
+#   mkdir -p .secrets && chmod 700 .secrets
+#   openssl rand -base64 32 > .secrets/postgres_password
+#   openssl rand -base64 32 > .secrets/app_password     # use it in DATABASE_URL
+#   docker compose up -d --build
+#
+# The console (and the phone's server address) is http://<host>:${WEB_PORT:-8090}. Production adds
+# compose.prod.yaml (docs/OPERATIONS.md); the Cloudflare tunnel compose.tunnel.yaml (Q12).
+services:
+  server:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: "${ENV_FILE:-.env}"
+        required: false
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - LOG_FORMAT=${LOG_FORMAT:-json}
+      - PHOTO_DIR=/app/data/photos
+    volumes:
+      - "${PHOTOS_VOLUME:-photos}:/app/data/photos"
+    secrets:
+      - source: database_url
+        mode: 444
+      - source: admin_username
+        mode: 444
+      - source: admin_password
+        mode: 444
+      - source: secret_key
+        mode: 444
+
+  db:
+    image: postgis/postgis:17-3.5-alpine
+    container_name: ${DB_CONTAINER_NAME:-routers-postgres-1}
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+      - POSTGRES_DB=routers
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # One file, not the whole folder: the image's own 10_postgis.sh must stay in place.
+      - ./init-scripts/20_routers.sql:/docker-entrypoint-initdb.d/20_routers.sql:ro
+    ports:
+      - "${DB_PORT:-55433}:5432"
+    secrets:
+      - postgres_password
+      - app_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d routers"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Redis: not used yet (order-checker keeps tokens and tickets there). Adding it is a new
+  # runtime service, so it needs the maintainer's OK first (CLAUDE.md).
+  # redis:
+  #   image: redis:8.8-alpine
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redis-data:/data
+
+  console:
+    build:
+      context: ../frontend/web
+      additional_contexts:
+        console: ../frontend/console
+      dockerfile: Dockerfile
+    container_name: ${CONSOLE_CONTAINER_NAME:-routers-console-1}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8090}:80"
+    environment:
+      - BACKEND_HOST=${BACKEND_HOST:-server}
+      - BACKEND_PORT=${BACKEND_PORT:-8000}
+      - WEB_PORT=80
+    depends_on:
+      - server
+
+volumes:
+  db-data:
+  photos:
+
+secrets:
+  database_url:
+    environment: DATABASE_URL
+  admin_username:
+    environment: ADMIN_USERNAME
+  admin_password:
+    environment: ADMIN_PASSWORD
+  secret_key:
+    environment: SECRET_KEY
+  postgres_password:
+    file: ./.secrets/postgres_password
+  app_password:
+    file: ./.secrets/app_password

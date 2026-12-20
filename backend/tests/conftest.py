@@ -10,6 +10,7 @@ TEST_DB = os.getenv("TEST_DATABASE_URL")
 if TEST_DB:
     os.environ["DATABASE_URL"] = TEST_DB
 os.environ["RUN_SCHEDULER"] = "0"
+os.environ["APP_ENV"] = "development"
 os.environ.setdefault("ADMIN_PASSWORD", "test-pass")
 os.environ.setdefault("SECRET_KEY", "test-secret-that-is-at-least-32-bytes-long")
 

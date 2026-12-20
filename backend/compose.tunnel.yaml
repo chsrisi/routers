@@ -1,0 +1,33 @@
+# Cloudflare Tunnel override (opt-in, Q12; scaffold from order-checker, not in use yet).
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml -f compose.tunnel.yaml up -d
+#
+# Outbound only: no host port is published for cloudflared. The tunnel is remotely managed: its
+# public hostname points at the console service on this network (http://console:80), behind a
+# Cloudflare Access policy. The phone reaches /api/device/* through the same hostname with an
+# Access service token (to be decided with Q12).
+#
+# Required file (never committed; backend/.gitignore covers .secrets/):
+#   .secrets/cloudflared_token   the tunnel token from the dashboard, one line, owned by UID 65532:
+#   sudo chown 65532:65532 .secrets/cloudflared_token && sudo chmod 400 .secrets/cloudflared_token
+#
+# Image: pinned. Bump on purpose.
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    restart: unless-stopped
+    command:
+      - tunnel
+      - --no-autoupdate
+      - run
+      - --token-file
+      - /run/secrets/cloudflared_token
+    secrets:
+      - cloudflared_token
+    depends_on:
+      - console
+
+secrets:
+  cloudflared_token:
+    file: ./.secrets/cloudflared_token
