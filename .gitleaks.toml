@@ -2,3 +2,9 @@
 # its reason beside it.
 [extend]
 useDefault = true
+
+[[allowlists]]
+# The tests' dummy SECRET_KEY (backend/tests/conftest.py, since the PoC): a readable phrase long
+# enough for HS256, used only against throwaway test databases. Not a key of any deployment.
+description = "backend test dummy SECRET_KEY"
+regexes = ['''test-secret-that-is-at-least-32-bytes-long''']

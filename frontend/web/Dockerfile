@@ -4,8 +4,9 @@
 # the root, behind nginx, which also proxies the API and the console's WebSocket.
 
 # Stage 1: build the console. Its source comes from the named build context "console" (compose:
-# additional_contexts; plain docker: --build-context console=../console).
-FROM node:24-alpine AS console
+# additional_contexts; plain docker: --build-context console=../console). The stage is called
+# "build", not "console": a stage named like the context would be shadowed by it.
+FROM docker.io/library/node:24-alpine AS build
 WORKDIR /console
 COPY --from=console package.json package-lock.json ./
 RUN npm ci
@@ -13,10 +14,10 @@ COPY --from=console . .
 RUN npm run build
 
 # Stage 2: serve with nginx
-FROM nginx:alpine AS runner
+FROM docker.io/library/nginx:alpine AS runner
 
 RUN rm -rf /usr/share/nginx/html/*
-COPY --from=console /console/dist /usr/share/nginx/html
+COPY --from=build /console/dist /usr/share/nginx/html
 
 # Processed by the official image's envsubst step at start
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template

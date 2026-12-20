@@ -48,7 +48,8 @@ def get_config_value(key: str, default: str | None = None) -> str | None:
             try:
                 value = path.read_text(encoding="utf-8").strip()
             except OSError as exc:
-                logger.warning("cannot read secret %s from %s: %s", key, path, exc)
+                # Names the setting and the file, never the value.
+                logger.warning("cannot read setting %s from file %s: %s", key, path, exc)
                 continue
             if value:
                 return value
