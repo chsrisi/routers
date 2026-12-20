@@ -5,6 +5,7 @@ test_compose_overrides.py.
 secret only reaches the setting if its compose name is the setting's name in lower case.
 """
 
+import ipaddress
 from pathlib import Path
 
 import yaml
@@ -69,3 +70,56 @@ def test_tunnel_token_is_a_file():
     assert _load("compose.tunnel.yaml")["secrets"]["cloudflared_token"] == {
         "file": "./.secrets/cloudflared_token"
     }
+
+
+def test_project_name_is_pinned():
+    """Order-checker's stack also runs from a folder named backend/ on the same server (Q12):
+    without a name both would be the project "backend" and share its volumes."""
+    assert _load("compose.yaml")["name"] == "routers"
+
+
+# ---- client IPs behind the tunnel (docs/OPERATIONS.md "Domain access"), as order-checker ----
+
+ORDER_CHECKER_TUNNEL = ipaddress.ip_network("10.254.254.0/29")
+MEMBERS = ("server", "console", "cloudflared")
+
+
+def _default(value: str) -> str:
+    """`${VAR:-default}` → default; a plain value is returned as is."""
+    if value.startswith("${") and ":-" in value:
+        return value.split(":-", 1)[1].rstrip("}")
+    return value
+
+
+def _address(compose: dict, service: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
+    return ipaddress.ip_address(
+        _default(compose["services"][service]["networks"]["tunnel"]["ipv4_address"])
+    )
+
+
+def test_server_trusts_forwarded_headers_only_from_cloudflared():
+    compose = _load("compose.tunnel.yaml")
+    env = dict(e.split("=", 1) for e in compose["services"]["server"]["environment"])
+    trusted = env["FORWARDED_ALLOW_IPS"]
+    assert trusted == compose["services"]["cloudflared"]["networks"]["tunnel"]["ipv4_address"]
+    assert "*" not in trusted and "/" not in trusted and "," not in trusted
+
+
+def test_every_tunnel_member_has_its_own_fixed_address():
+    compose = _load("compose.tunnel.yaml")
+    config = compose["networks"]["tunnel"]["ipam"]["config"][0]
+    subnet = ipaddress.ip_network(_default(config["subnet"]))
+    hosts = list(subnet.hosts())
+    addresses = {s: _address(compose, s) for s in MEMBERS}
+    assert "ip_range" not in config
+    assert addresses == {"server": hosts[1], "console": hosts[2], "cloudflared": hosts[-1]}
+    assert set(compose["services"]["cloudflared"]["networks"]) == {"tunnel"}
+    for name, service in compose["services"].items():
+        if "tunnel" in (service.get("networks") or {}):
+            assert name in MEMBERS, name
+
+
+def test_tunnel_subnet_does_not_overlap_order_checkers():
+    """Both stacks run on one server (Q12): Docker refuses overlapping networks."""
+    config = _load("compose.tunnel.yaml")["networks"]["tunnel"]["ipam"]["config"][0]
+    assert not ipaddress.ip_network(_default(config["subnet"])).overlaps(ORDER_CHECKER_TUNNEL)

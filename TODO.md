@@ -27,18 +27,19 @@ Contents: [1. Before the PoC is used for real](#1-before-the-poc-is-used-for-rea
 
 ## 2. Pinned questions (spec §9, working defaults in use)
 
+Decided questions are in `docs/ROUTERS_DELTA.md` round 1 (2026-12-20): Q1, Q4, Q7, Q8, Q11, Q12.
+
 | # | Question | Working default |
 | --- | --- | --- |
-| Q1 | Where does the route come from? | Made by hand in the console |
 | Q2 | Address → coordinates | Pins placed by hand |
-| Q3 | Routing engine for detours | None yet (no detour detector) |
+| Q3 | Routing engine (⚠️ revisit) | Straight-line legs; Google Routes API within its free cap once a key is set (delta round 1) |
 | Q5 | Company phone as a managed device (kiosk, no mock apps, location locked on) | Not managed; tampering is detected, not prevented |
 | Q6 | Thresholds | Spec §4 values (`backend/src/domain/detect.py` `Thresholds`) |
-| Q7 | Alerts to the maintainer's phone | Console + desktop notifications only |
-| Q8 | Link to order-checker (route tab) | None yet |
+| Q7 push | Alerts to the maintainer's phone | Parked (WhatsApp); console over WS + desktop notifications |
+| Q8 login | One login with order-checker | Routers' own admin login; issue raised on order-checker |
+| Q8 tracker tab | Order-checker shows routers' tracking | Parked, out of scope here |
 | Q9 | Proof-of-delivery photo per checkpoint | Backend accepts `proof` photos; no button in the app yet |
 | Q10 | Retention | Nothing is deleted yet |
-| Q12 | Hosting | compose project of its own, port 8090 |
 
 ## 3. Acceptance waits
 

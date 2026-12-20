@@ -8,6 +8,13 @@
 #
 # The console (and the phone's server address) is http://<host>:${WEB_PORT:-8090}. Production adds
 # compose.prod.yaml (docs/OPERATIONS.md); the Cloudflare tunnel compose.tunnel.yaml (Q12).
+#
+# The project name is pinned. Order-checker's stack also runs from a folder named backend/ on the
+# same server (Q12), and Compose names a project after its folder: without this line both would
+# be the project "backend" and share volumes (backend_db-data). Never change it on a deployed
+# stack: the volumes are named after it (routers_db-data, routers_photos).
+name: routers
+
 services:
   server:
     build:

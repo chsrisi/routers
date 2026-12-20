@@ -1,19 +1,52 @@
-# Cloudflare Tunnel override (opt-in, Q12; scaffold from order-checker, not in use yet).
+# Cloudflare Tunnel override (opt-in, Q12): docs/OPERATIONS.md "Domain access (Cloudflare Tunnel)".
+# As order-checker's compose.tunnel.yaml, for routers' own stack on the same server: its own
+# tunnel, its own token and its own network, which must not overlap order-checker's
+# (10.254.254.0/29 there).
 #
 #   docker compose -f compose.yaml -f compose.prod.yaml -f compose.tunnel.yaml up -d
 #
-# Outbound only: no host port is published for cloudflared. The tunnel is remotely managed: its
-# public hostname points at the console service on this network (http://console:80), behind a
-# Cloudflare Access policy. The phone reaches /api/device/* through the same hostname with an
-# Access service token (to be decided with Q12).
+# Outbound only: no host port is published for cloudflared, and the LAN port WEB_PORT stays as
+# it is (the phone uses the LAN address until it can send an Access service token: QR enrollment
+# spec E7). The tunnel is remotely managed: its public hostname is set in the Cloudflare
+# dashboard (Zero Trust → Networks → Tunnels → routers → Public hostnames), pointing at the
+# console service on this network:
+#
+#   <routers hostname>  →  http://console:80     (Access: e-mail one-time PIN)
+#
+# Create the Access application before the hostname, or the console is public in between.
 #
 # Required file (never committed; backend/.gitignore covers .secrets/):
-#   .secrets/cloudflared_token   the tunnel token from the dashboard, one line, owned by UID 65532:
+#   .secrets/cloudflared_token   the tunnel token from the dashboard, one line
+#
+# Compose (without Swarm) bind-mounts file secrets with their host owner and mode; `mode:` is not
+# applied. The image runs as UID 65532, so hand the token to that UID:
 #   sudo chown 65532:65532 .secrets/cloudflared_token && sudo chmod 400 .secrets/cloudflared_token
 #
-# Image: pinned. Bump on purpose.
+# Client IPs: Uvicorn applies X-Forwarded-For only from addresses in FORWARDED_ALLOW_IPS (its
+# default is 127.0.0.1). The server trusts exactly one address, cloudflared's, fixed on the
+# `tunnel` network below; never the subnet or `*` (a LAN request could then choose its own IP).
+# Requests through the console (nginx) still log nginx's address. Every member has a fixed
+# address, so nothing is left to Docker's allocator (order-checker lost cloudflared's address to
+# a dynamic member once): server .2, console .3, cloudflared .6. Change TUNNEL_SUBNET and the
+# three addresses together in .env, only if the subnet clashes; never the gateway (.1).
+#
+# Image: pinned (the same version as order-checker's). Bump on purpose.
 
 services:
+  server:
+    environment:
+      - FORWARDED_ALLOW_IPS=${TUNNEL_CLOUDFLARED_IP:-10.254.253.6}
+    networks:
+      default:
+      tunnel:
+        ipv4_address: ${TUNNEL_SERVER_IP:-10.254.253.2}
+
+  console:
+    networks:
+      default:
+      tunnel:
+        ipv4_address: ${TUNNEL_CONSOLE_IP:-10.254.253.3}
+
   cloudflared:
     image: cloudflare/cloudflared:2026.10.7
     restart: unless-stopped
@@ -25,8 +58,18 @@ services:
       - /run/secrets/cloudflared_token
     secrets:
       - cloudflared_token
+    networks:
+      tunnel:
+        ipv4_address: ${TUNNEL_CLOUDFLARED_IP:-10.254.253.6}
     depends_on:
+      - server
       - console
+
+networks:
+  tunnel:
+    ipam:
+      config:
+        - subnet: ${TUNNEL_SUBNET:-10.254.253.0/29}
 
 secrets:
   cloudflared_token:

@@ -13,9 +13,40 @@
 
 ## Domain access (Cloudflare Tunnel)
 
+Routers has its **own** tunnel, token and network, separate from order-checker's (Q12). The
+override is `backend/compose.tunnel.yaml`; its header is the reference:
+
+- One public hostname, `<routers hostname> → http://console:80`, behind a Cloudflare Access
+  application (e-mail one-time PIN). Create the Access application first.
+- The `tunnel` network has fixed addresses (server .2, console .3, cloudflared .6 of
+  `TUNNEL_SUBNET`, default `10.254.253.0/29`, which does not overlap order-checker's
+  `10.254.254.0/29`). The server trusts `X-Forwarded-For` only from cloudflared's address.
+- The phone uses the LAN address: it can't send an Access service token yet (QR enrollment spec
+  E7).
+- Checked by `backend/tests/test_compose_overrides.py`.
+
 ## Logging
 
 ## Backups
+
+Two durable assets, backed up together: the database (`routers_db-data`) and the photos
+(`routers_photos`). From `backend/` on the server:
+
+```bash
+# nightly, e.g. from cron; keep 14 days, copy off the server
+docker compose exec -T db pg_dump -U postgres -Fc routers > /srv/backups/routers-$(date +%F).dump
+docker run --rm -v routers_photos:/photos:ro -v /srv/backups:/out alpine \
+  tar czf /out/routers-photos-$(date +%F).tgz -C /photos .
+```
+
+Restore test (into a scratch database, never over the live one):
+
+```bash
+docker compose exec -T db createdb -U postgres routers_restore_test
+docker compose exec -T db pg_restore -U postgres -d routers_restore_test < /srv/backups/routers-<date>.dump
+docker compose exec -T db psql -U postgres -d routers_restore_test -c 'select count(*) from points'
+docker compose exec -T db dropdb -U postgres routers_restore_test
+```
 
 ## Retention
 

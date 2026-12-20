@@ -1,0 +1,88 @@
+# Routers: decision delta
+
+> Planning flow step 2 (CLAUDE.md) for [ROUTERS_SPEC.md](ROUTERS_SPEC.md). One dated round per
+> maintainer reply; earlier rounds are never rewritten and later rounds win. Precedence: this
+> delta > the plan > the spec (whose own "PoC round" wins over its draft sections).
+
+## Round 1 (2026-12-20)
+
+Maintainer's reply to the spec's questions (§9), after the PoC and the move to order-checker's
+structure.
+
+### Focus
+
+**The most important goal now is live tracking during a shift and a simple route
+editor/planner.** The rest of the routing functionality comes in later iterations. QR enrollment
+(`QR_ENROLLMENT_SPEC.md`) waits until order-checker's camera work (draft PR #99) is merged and
+the phone is available; the maintainer says when.
+
+### Decisions
+
+| # | Decision |
+| --- | --- |
+| Q11 | **PostGIS: yes** (confirms the PoC round). |
+| Q12 | **The same server as order-checker, as an entirely separate compose project**: its own database, its own nginx (the console image) and its own Cloudflare tunnel. The stack mirrors order-checker's; the maintainer sets the values (hostname, ports, subnet). |
+| Q8 | **Order-checker owns orders and route building; routers owns tracking.** Order-checker's "routes" tab is the real route builder (possibly tied to its CRM later; out of scope here). **Routers fetches route details from an order-checker endpoint.** An order-checker "tracker" tab showing routers' tracking through the routers API (built in order-checker's fork) is **parked** and out of scope for this repository. |
+| Q8 login | A unified login for the sister services, with order-checker as the master, is raised as an issue on order-checker (see Consequences). |
+| Q1 | Recommendation accepted (plan round of 2026-12-20): **order-checker is the source of routes.** Routers pulls the day's route from order-checker and keeps a copy of its stops with order-checker's ids, so tracking and detection keep working when order-checker is down. Until order-checker has routes, **routers' console route editor is the fallback**, on the same stop model. Routers stores no order data: only stops (name, position, radius, order in the route, order-checker's stop reference). |
+| Q3, Q4 | **Weigh the Google Maps Platform within its free usage**, with the recommended path as the fallback: see the note below. |
+| Q7 | **Alerts in the console over the WebSocket first.** Push to WhatsApp is parked. |
+| Q2, Q5, Q6, Q9, Q10 | **Pinned**: the working defaults in `TODO.md` §2 stay. |
+
+### Q3 / Q4 note: Google Maps Platform
+
+Checked on Google's pricing pages on 2026-12-20; re-check before enabling, prices change.
+
+- **Directions API is now the Routes API.** *Compute Routes Essentials* has **10,000 free calls a
+  month** (each SKU has its own free cap; the caps don't pool), then **$5.00 per 1,000** up to
+  100,000. Rate limit 3,000 queries a minute.
+- **Maps JavaScript (dynamic maps)** is a separate SKU with its own free cap. Waypoint-order
+  optimisation is a *Pro* SKU with a smaller free cap.
+- Flat subscription plans exist (Starter, Essentials) with combined caps; not needed for one van.
+
+**Decision (working):** the map stays **Leaflet + OSM tiles** (no key, no per-view cost; a Google
+basemap would bill every console view). Routing goes behind **one routing interface** on the
+server:
+
+1. **Google Routes API** when a key is set (`GOOGLE_MAPS_API_KEY`, a file secret), within a
+   **monthly call counter that stops below the free cap** (default 9,000).
+2. **Fallback**: on no key, an error, a timeout or the cap reached, **straight-line legs** at an
+   assumed speed (today); **self-hosted OSRM** later if straight lines prove too rough (a new
+   service: ask first).
+
+The answer always says which provider produced it, so the console can show "estimate
+(straight line)". Order-checker's route builder can use the same pattern
+(`MAP_DISPLAY_SPEC.md`).
+
+### Consequences
+
+- **Route model:** routes gain `source` (`local` or `oc`) and `external_id`; stops gain
+  `external_id`. Routes from order-checker are read-only in routers' editor. Migration is
+  additive.
+- **Route editor (plan step 1):** drag to move a stop, leg distances and ETAs from the routing
+  interface, assign to today's shift, both widths.
+- **Map display spec for order-checker:** `docs/MAP_DISPLAY_SPEC.md`, a starter for its route
+  builder, with the route contract routers will fetch.
+- **Login:** an issue on order-checker proposes order-checker as the identity master: routers
+  accepts tokens order-checker signs; service accounts both ways.
+- **Go-live:** `docs/DEPLOY_RUNBOOK.md` "Go-live checklist"; the tunnel override brought up to
+  order-checker's level for a separate stack (Q12).
+
+### Open questions
+
+| # | Question | State |
+| --- | --- | --- |
+| Q1 | Where routes come from | ✅ order-checker; routers' editor as the fallback |
+| Q2 | Address → coordinates | 📌 pins by hand (order-checker's route builder corrects pins later) |
+| Q3 | Routing engine | ⚠️ revisit: Google Routes API within the free cap, straight lines as the fallback; OSRM if needed |
+| Q4 | Map | ✅ Leaflet + OSM tiles |
+| Q5 | Managed phone | 📌 pinned |
+| Q6 | Thresholds | 📌 pinned |
+| Q7 | Alerts | ✅ console over WS; ⚠️ WhatsApp parked |
+| Q8 | Link to order-checker | ✅ routers fetches routes from order-checker; ⚠️ the tracker tab parked |
+| Q8 login | One login | ❓ issue on order-checker; working default: routers' own admin login |
+| Q9 | Proof photo per checkpoint | 📌 pinned |
+| Q10 | Retention | 📌 pinned |
+| Q11 | PostGIS | ✅ yes |
+| Q12 | Hosting | ✅ same server, separate compose project incl. tunnel |
+| E1–E8 | QR enrollment | ❓ waits for order-checker #99 and the phone |
