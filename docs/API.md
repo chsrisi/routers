@@ -18,6 +18,12 @@
 
 ## Phone API (`/api/device/*`, additive only)
 
+- `POST /api/device/enroll` `{code}` (**no key**; rate-limited per IP, 10 a minute): trades a
+  one-time enrollment code (from the console's QR, `rt-enroll:1:<address>:<code>`, or typed as
+  `ABCD-1234`) for `{key, device: {id, name, driver_name}}`. Using it rotates the device's key.
+- Console side: `POST /api/admin/devices/{id}/enrollment-code` → `{code, qr_text, address,
+  expires_at, device}` (10 minutes; a new code replaces the device's unused one).
+
 ## Datetimes
 
 ## Request size limits
@@ -39,8 +45,16 @@ reused for another meaning (`backend/src/exceptions.py`).
 | `wrong_credentials` | 401 | Console login with a wrong username or password |
 | `invalid_device_key` | 401 | Missing, malformed, unknown, rotated or disabled device key |
 | `device_not_found`, `place_not_found`, `route_not_found`, `shift_not_found`, `flag_not_found`, `photo_not_found` | 404 | The id does not exist (`detail`: "not found") |
+| `enrollment_code_invalid` | 404 | Unknown, used or expired enrollment code (one answer for all three) |
+| `too_many_enrollments` | 429 | More than 10 enrollment tries a minute from one IP |
+| `device_disabled` | 403 | Enrolling, or making a code for, a disabled device |
+| `enrollment_not_configured` | 409 | `PUBLIC_ADDRESS` unset outside development |
 | `route_read_only` | 409 | Editing or deleting a route that comes from order-checker |
 | `no_shift_at_time` | 409 | A photo whose time falls in none of the phone's recent shifts |
 | `photo_too_large` | 413 | A photo over 15 MB |
 
 ## WebSocket protocol
+
+`/api/admin/ws?token=<access token>`; one JSON object per event, by `type`: `position`, `flag`,
+`shift`, `photo`, `stale`, `device_enrolled` (`{device: {id, name, driver_name}}`, a phone
+used its enrollment code). Closed with 4401 when the session ends.

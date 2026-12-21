@@ -4,13 +4,22 @@ changes only (old APKs stay in the field)."""
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, Request, UploadFile
 
 from src.dependencies import CurrentDevice
-from src.models import PHOTO_KIND_PATTERN, IngestIn, ShiftEndIn, ShiftStartIn
-from src.services import tracking_service
+from src.models import PHOTO_KIND_PATTERN, EnrollIn, IngestIn, ShiftEndIn, ShiftStartIn
+from src.services import enrollment_service, tracking_service
 
 router = APIRouter(prefix="/api/device", tags=["device"])
+
+
+@router.post("/enroll")
+async def enroll(body: EnrollIn, request: Request) -> dict:
+    """The only route without a device key: trades a one-time code for the device's new key
+    (QR_ENROLLMENT_SPEC §4.2). Rate-limited per client IP."""
+    return await enrollment_service.enroll(
+        body.code, request.client.host if request.client else "unknown"
+    )
 
 
 @router.get("/today")

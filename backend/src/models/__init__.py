@@ -5,6 +5,7 @@ Alembic migration); ``api``: the request schemas."""
 from src.models.api import (
     DeviceIn,
     DevicePatch,
+    EnrollIn,
     EventIn,
     FlagPatch,
     HeartbeatIn,
@@ -35,6 +36,7 @@ from src.models.orm import (
     Base,
     Device,
     DeviceEvent,
+    EnrollmentCode,
     Flag,
     Heartbeat,
     Photo,
@@ -49,6 +51,7 @@ from src.models.orm import (
 
 __all__ = [
     "AuthSession",
+    "EnrollmentCode",
     "RefreshToken",
     "FLAG_STATUSES",
     "FLAG_STATUS_PATTERN",
@@ -63,6 +66,7 @@ __all__ = [
     "DeviceEvent",
     "DeviceIn",
     "DevicePatch",
+    "EnrollIn",
     "EventIn",
     "Flag",
     "FlagPatch",

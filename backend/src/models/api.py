@@ -13,6 +13,12 @@ class LoginIn(BaseModel):
     password: str
 
 
+class EnrollIn(BaseModel):
+    """What the phone read from the QR or the person typed (normalised by the server)."""
+
+    code: str = Field(max_length=32)
+
+
 class RefreshIn(BaseModel):
     refresh_token: str = Field(max_length=2000)
 

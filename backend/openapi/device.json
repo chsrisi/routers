@@ -66,6 +66,21 @@
         "title": "Body_upload_photo_api_device_photos_post",
         "type": "object"
       },
+      "EnrollIn": {
+        "description": "What the phone read from the QR or the person typed (normalised by the server).",
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "EnrollIn",
+        "type": "object"
+      },
       "EventIn": {
         "properties": {
           "client_id": {
@@ -461,6 +476,50 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/device/enroll": {
+      "post": {
+        "description": "The only route without a device key: trades a one-time code for the device's new key\n(QR_ENROLLMENT_SPEC \u00a74.2). Rate-limited per client IP.",
+        "operationId": "enroll_api_device_enroll_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Enroll Api Device Enroll Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enroll",
+        "tags": [
+          "device"
+        ]
+      }
+    },
     "/api/device/ingest": {
       "post": {
         "operationId": "ingest_api_device_ingest_post",

@@ -41,7 +41,8 @@ routes (`source` `local` | `oc`, `external_id`; routes from order-checker are re
 route, odometer and fuel readings, gps_km, summary) · points (geom, accuracy, speed, mock) ·
 heartbeats · device_events · photos (files under PHOTO_DIR) · flags (unique per shift + key,
 review status and note) · sessions (console logins: user, role, `source` `local` | `oc`, expiry,
-revoked) → refresh_tokens (one unused refresh token per session).
+revoked) → refresh_tokens (one unused refresh token per session) · enrollment_codes (SHA-256 of a
+one-time code, device, expiry, used).
 
 **Console sessions** (`services/auth_service.py`, UNIFIED_LOGIN_SPEC §8, as order-checker's):
 login creates a session row and a token pair (HS256, `iss` routers): a 15 min access token
@@ -66,6 +67,14 @@ Every phone item carries a `client_id` UUID: a resent batch is ignored.
   every shift are dropped**; heartbeats and events are kept without a shift.
 
 ## 4. Phone
+
+**Enrollment** (QR_ENROLLMENT_SPEC, `services/enrollment_service.py`): the console asks for a
+one-time code for a device (8 Crockford base32 characters, 10 minutes, one live code per
+device) and shows it as a QR `rt-enroll:1:<PUBLIC_ADDRESS>:<code>`; the phone posts it to
+`/api/device/enroll` (no key) and gets the device's new key. The code is taken in one UPDATE
+(works once), the key rotates then (the old phone keeps working until then), a `device_events`
+row `enrolled` is written and consoles get `device_enrolled`. Tries are limited per IP in
+process memory. Typing the key stays as the fallback.
 
 Packages (`frontend/android/.../routers/`): `core`, `settings`, `net`, `shift`, `tracker`,
 `photos`, `ui`, `updater` (`docs/CODE_RULES.md` §2.2). Debug builds install as

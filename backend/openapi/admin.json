@@ -576,6 +576,72 @@
         ]
       }
     },
+    "/api/admin/devices/{device_id}/enrollment-code": {
+      "post": {
+        "description": "A one-time code (10 min) for the phone to scan; replaces the device's unused code.",
+        "operationId": "enrollment_code_api_admin_devices__device_id__enrollment_code_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "title": "Device Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Enrollment Code Api Admin Devices  Device Id  Enrollment Code Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Enrollment Code",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/devices/{device_id}/rotate-key": {
       "post": {
         "operationId": "rotate_key_api_admin_devices__device_id__rotate_key_post",

@@ -32,6 +32,13 @@ SYSTEM_REFERENCE §2). **After changing `ADMIN_PASSWORD`**, open the console and
 **Log out everywhere** in the account menu: changing the password does not end sessions that are
 already open. Changing `SECRET_KEY` also ends every session (all tokens stop verifying).
 
+## Phone enrollment address
+
+`PUBLIC_ADDRESS` is the address the phone uses to reach the server, put in the enrollment QR
+(for example the server's LAN address with routers' port). Without it, **Connect a phone** on the
+console answers "enrollment not configured" in staging and production (development falls back to
+the console's own address). Typing the key still works without it.
+
 ## Logging
 
 ## Backups

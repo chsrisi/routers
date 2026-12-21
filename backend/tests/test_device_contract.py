@@ -23,6 +23,7 @@ DEVICE_OPERATIONS: list[tuple[str, str]] = [
     ("post", "/api/device/shift/end"),
     ("post", "/api/device/ingest"),
     ("post", "/api/device/photos"),
+    ("post", "/api/device/enroll"),
 ]
 
 

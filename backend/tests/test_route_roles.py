@@ -63,8 +63,15 @@ def test_route_guards_match_the_snapshot():
     )
 
 
+# Device routes without a device key: the phone has none yet (QR_ENROLLMENT_SPEC §5).
+PUBLIC_DEVICE_ROUTES = {"POST /api/device/enroll"}
+
+
 def test_admin_and_device_prefixes_carry_their_guard():
     for key, guard in current_table().items():
+        if key in PUBLIC_DEVICE_ROUTES:
+            assert guard == "public", key
+            continue
         path = key.split(" ", 1)[1]
         if path.startswith("/api/admin/"):
             assert guard == "admin", key

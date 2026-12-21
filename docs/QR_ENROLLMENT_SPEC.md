@@ -61,7 +61,7 @@ Phone    Setup → Scan QR  (camera, CameraSheet; or type the code)
          ◀── {key, device: {id, name, driver_name}}   (code consumed, key rotated now)
          saves server + key, calls /api/device/today as Connect does today
 
-Console  live update "device.enrolled" → the dialog closes: "Connected: <name>"
+Console  live update "device_enrolled" → the dialog closes: "Connected: <name>"
 ```
 
 ### 4.2 Server
@@ -92,7 +92,7 @@ Console  live update "device.enrolled" → the dialog closes: "Connected: <name>
 - **QR text:** `rt-enroll:1:<address>:<code>`. The phone refuses anything else (an
   order-checker QR, a URL) with "Not a Routers code", before any request.
 - **Audit:** a `device_events` row on the device (`kind: enrolled`, the admin who made the code),
-  and the live message `device.enrolled` to the consoles.
+  and the live message `device_enrolled` to the consoles.
 
 ### 4.3 Console
 
@@ -144,7 +144,7 @@ Console  live update "device.enrolled" → the dialog closes: "Connected: <name>
   event and live message (PostGIS integration); `device_v1.json` grows by `/api/device/enroll`
   only; `route_roles.json` gains the two routes; error codes registered in `API.md`.
 - Console: `lib/qr.test.ts` (SVG paths only, `groupCode`), the dialog's countdown and
-  `device.enrolled` close (vitest).
+  `device_enrolled` close (vitest).
 - Phone: JVM tests for the QR text parser and code normalisation; Robolectric Compose tests of
   the setup card with a fake camera (order-checker's `CameraViewsTest` pattern); an instrumented
   decoder test on generated QR PNGs (`androidTest`, order-checker's `make_labels.py` approach),

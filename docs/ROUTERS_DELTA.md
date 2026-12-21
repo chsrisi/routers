@@ -119,3 +119,22 @@ routers. Built in this integration iteration (plan step 2).
 | Q8 login | One login | ✅ code handoff, order-checker as the master; waits for order-checker's endpoints |
 | Sessions | Routers' session model | ✅ order-checker's style, HS256 |
 | L1–L6 | Unified login details | ✅ as recommended in `UNIFIED_LOGIN_SPEC.md` §6 |
+
+## Round 3 (2026-12-21)
+
+Maintainer: order-checker's camera work (#99) is built and waits only for testing; "you can start
+implementing on routers' side, with the final fixed changes waiting for #99 merge".
+
+### Decisions
+
+| # | Decision |
+| --- | --- |
+| E1–E8 | **QR enrollment is implemented as recommended in `QR_ENROLLMENT_SPEC.md` §7**, taken as working decisions by the go to implement: codes tied to a device (E1), a table, no Redis (E2), the key rotated when the code is used (E3), `PUBLIC_ADDRESS` (E4), typing the key stays (E5), 10 minutes and 8 characters (E6), LAN enrollment only, nothing for the tunnel in the QR (E7), English and Indonesian (E8). The maintainer can still veto any of them before the merge. |
+| Camera | The phone's camera code is copied from order-checker's `feat/camera-scan` as it stands; **re-checked against order-checker's `dev` once #99 merges** (plan step 3, T3.5). |
+
+### Open questions
+
+| # | Question | State |
+| --- | --- | --- |
+| E1–E8 | QR enrollment | ✅ as recommended (veto possible until the #99 merge) |
+| Camera | Copied camera code | ⚠️ revisit at the #99 merge |

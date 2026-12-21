@@ -87,6 +87,11 @@ class Settings:
     secret_key: str = field(default_factory=lambda: get_config_value("SECRET_KEY", DEV_SECRET_KEY))
     admin_username: str = field(default_factory=lambda: get_config_value("ADMIN_USERNAME", "admin"))
     admin_password: str = field(default_factory=lambda: get_config_value("ADMIN_PASSWORD", "admin"))
+    # The address the phone uses to reach this server (QR enrollment, QR_ENROLLMENT_SPEC E4),
+    # e.g. the LAN address. Unset: enrollment answers 409 outside development.
+    public_address: str = field(
+        default_factory=lambda: (get_config_value("PUBLIC_ADDRESS") or "").strip()
+    )
     photo_dir: str = field(default_factory=lambda: get_config_value("PHOTO_DIR", "./data/photos"))
     # Operations day (the phone opens a shift at ops_start on its own, the server closes it at
     # ops_end). Local time of the operations.

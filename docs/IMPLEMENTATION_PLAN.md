@@ -1,7 +1,7 @@
 # Implementation plan
 
 > Scaffold (v0.2.0), as order-checker's `docs/IMPLEMENTATION_PLAN.md`: only open tasks live here.
-> Next step 3, next default P-7 (CLAUDE.md "Planning flow").
+> Next step 4, next default P-9 (CLAUDE.md "Planning flow").
 
 ## 1. How this plan works
 
@@ -27,6 +27,11 @@
 | T2.2 | Read-only `viewer` role | open |
 | T2.3 | Shared internal network `compose.sister.yaml` | open |
 | T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 24 (its delta round, then `oc-internal` with the `/internal/` endpoints and service keys) |
+| T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |
+| T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | open |
+| T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | open |
+| T3.4 | Phone setup: Scan QR / code / key, enroll call, "Connect again" | open |
+| T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | blocked: order-checker #99 merge; the maintainer's OK to install on the phone |
 
 ## 3. Open tasks
 
@@ -129,5 +134,53 @@ Planning defaults (the maintainer can veto):
   order-checker's `POST /internal/auth/handoff/redeem` with routers' service key
   (`UNIFIED_LOGIN_SPEC.md` §9, final after order-checker's delta round), `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
   a runtime dependency (asked at this task) and order-checker's endpoints.
+
+### Step 3: QR enrollment of a phone
+
+Refs: `QR_ENROLLMENT_SPEC.md` §4–§6, `ROUTERS_DELTA.md` round 3 (E1–E8 as recommended).
+
+Planning defaults (the maintainer can veto):
+
+- **P-7** Without `PUBLIC_ADDRESS`, a development server offers the console's own origin as the
+  address (`APP_ENV=development` only); staging and production answer 409
+  `enrollment_not_configured`.
+- **P-8** The enroll limiter is per client IP in process memory (one server process), 10 tries a
+  minute; noted in KNOWN_LIMITATIONS.
+
+#### T3.1 Enrollment server
+
+- **Change:** migration `0004` (additive): `enrollment_codes(code_hash, device_id, created_by,
+  expires_at, used_at)`. `PUBLIC_ADDRESS` setting. `POST /api/admin/devices/{id}/enrollment-code`
+  → `{code, qr_text, address, expires_at}` (replaces the device's live code);
+  `POST /api/device/enroll {code}` (no auth) → `{key, device}`: consumed in one statement, key
+  rotated, a `device_events` row `enrolled`, live message `device_enrolled`. Codes
+  `enrollment_code_invalid` 404, `too_many_enrollments` 429, `device_disabled` 403,
+  `enrollment_not_configured` 409.
+- **Tests:** create/replace, normalisation, consume once under a race, expiry, disabled device,
+  limiter, new key works and the old doesn't, audit and live message; `device_v1.json` grows by
+  the enroll route only.
+- **Docs:** SYSTEM_REFERENCE, API.md codes, OPERATIONS (`PUBLIC_ADDRESS`).
+
+#### T3.2 Console enrollment dialog
+
+- bwip-js (QR encoder only), `lib/qr.ts`, the dialog on Devices (QR, `ABCD-1234`, address,
+  countdown, New code, "Type the key instead"), closes on `device_enrolled`; i18n; both widths.
+
+#### T3.3 Phone camera
+
+- CameraX 1.7.0 + zxing-cpp 3.2.2 (accepted 2026-12-20); decoder (QR only), engine, `CameraHost`
+  and `CameraSheet` copied from order-checker's `feat/camera-scan` and trimmed; CAMERA asked on
+  tap; Robolectric tests with a fake camera; an instrumented decoder test on generated QR images.
+
+#### T3.4 Phone setup
+
+- Setup card: Scan QR (primary), Enter the code, Enter a key; the QR text parser and code
+  normalisation (JVM tests); the enroll call; "Connect again" behind a confirmation; strings in
+  English and Indonesian; AVD check at the phone's size.
+
+#### T3.5 Re-check and acceptance (blocked)
+
+- Diff the copied camera files against order-checker `dev` after #99 merges and take its fixes;
+  scan on the real phone (maintainer's OK to install); close out the docs.
 
 ## 4. Archives

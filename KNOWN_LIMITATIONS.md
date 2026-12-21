@@ -53,3 +53,5 @@
     `docker compose`.
 14. **Most console texts are still inline English** (only the shell and navigation go through
     `i18n/`); the app's screens likewise. They move page by page (TODO.md backlog).
+15. **The enrollment limiter lives in process memory** (10 tries a minute per IP): right for one
+    server process; several workers would each count on their own (QR_ENROLLMENT_SPEC §4.2).
