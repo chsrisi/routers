@@ -72,6 +72,16 @@ def test_tunnel_token_is_a_file():
     }
 
 
+def test_phone_access_secret_is_a_file_on_the_server():
+    """E7: the Access service token's secret reaches the server as a file, never from .env."""
+    tunnel = _load("compose.tunnel.yaml")
+    assert tunnel["secrets"]["device_access_client_secret"] == {
+        "file": "./.secrets/device_access_client_secret"
+    }
+    assert "device_access_client_secret" in _server_secret_sources(tunnel)
+    assert _server_secret_sources(tunnel) <= set(Settings.__dataclass_fields__)
+
+
 def test_project_name_is_pinned():
     """Order-checker's stack also runs from a folder named backend/ on the same server (Q12):
     without a name both would be the project "backend" and share its volumes."""

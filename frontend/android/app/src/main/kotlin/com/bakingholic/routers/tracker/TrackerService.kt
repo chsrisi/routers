@@ -19,6 +19,7 @@ import android.os.Looper
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.bakingholic.routers.enroll.DeviceAccess
 import com.bakingholic.routers.MainActivity
 import com.bakingholic.routers.R
 import com.bakingholic.routers.RoutersApp
@@ -286,6 +287,7 @@ class TrackerService : Service() {
         fun saveToday(ctx: Context, today: JsonObject) {
             val prefs = Prefs(ctx)
             prefs.today = today.toString()
+            prefs.apply(DeviceAccess.update(today)) // a rotated Access token (E7)
             prefs.lastSyncAt = System.currentTimeMillis()
             today["ops"]?.jsonObject?.let { ops ->
                 ops["start"]?.jsonPrimitive?.content?.let { prefs.opsStart = it }

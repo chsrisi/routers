@@ -54,6 +54,7 @@ import androidx.core.content.FileProvider
 import com.bakingholic.routers.BuildConfig
 import com.bakingholic.routers.R
 import com.bakingholic.routers.core.Store
+import com.bakingholic.routers.enroll.DeviceAccess
 import com.bakingholic.routers.net.Api
 import com.bakingholic.routers.net.ApiException
 import com.bakingholic.routers.photos.Photos
@@ -119,9 +120,10 @@ internal fun App(stopSince: Long, clearStop: () -> Unit) {
 private fun Setup(prefs: Prefs, done: () -> Unit) {
     val ctx = LocalContext.current
     // Saves the connection, then checks it with /today as Connect always did.
-    suspend fun finish(server: String, key: String): ConnectError? {
+    suspend fun finish(server: String, key: String, access: DeviceAccess.Update = DeviceAccess.Update.Keep): ConnectError? {
         prefs.serverUrl = server
         prefs.deviceKey = key
+        prefs.apply(access)
         val r = withContext(Dispatchers.IO) { runCatching { Api(prefs).today() } }
         return r.fold(
             onSuccess = {
@@ -139,7 +141,7 @@ private fun Setup(prefs: Prefs, done: () -> Unit) {
         enroll = { server, code ->
             val key = withContext(Dispatchers.IO) { runCatching { Api.enroll(server, code) } }
             key.fold(
-                onSuccess = { finish(server, it) },
+                onSuccess = { (k, access) -> finish(server, k, access) },
                 onFailure = { e -> enrollError(e) },
             )
         },

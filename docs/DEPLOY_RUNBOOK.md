@@ -26,16 +26,26 @@ for the deployment; items that are still open live in `TODO.md` §1.
 - [ ] No database port published (`docker compose ps`), the console answers on
       `http://<LAN address>:WEB_PORT`, login works.
 
-**Domain (Cloudflare tunnel, optional at first)**
+**Domain (Cloudflare tunnel; the phone works through it, E7)**
 
 - [ ] A tunnel of routers' own in the dashboard (not order-checker's), its token in
       `.secrets/cloudflared_token` owned by UID 65532 (`compose.tunnel.yaml` header).
-- [ ] The Access application (e-mail one-time PIN) **before** the public hostname
-      `<routers hostname> → http://console:80`.
+- [ ] The three Access applications **before** the public hostname
+      `<routers hostname> → http://console:80` (`compose.tunnel.yaml` header): the hostname
+      (e-mail one-time PIN), `/api/device` (Service Auth, service token `routers-phone`),
+      `/api/device/enroll` (Bypass).
+- [ ] The service token's Client ID as `DEVICE_ACCESS_CLIENT_ID` in `.env`, its secret in
+      `.secrets/device_access_client_secret`; `PUBLIC_ADDRESS=https://<routers hostname>`.
 - [ ] `TUNNEL_SUBNET` free on the host and not order-checker's `10.254.254.0/29` (default
       `10.254.253.0/29`); start with `-f compose.tunnel.yaml` as a third file.
 - [ ] The console through the hostname asks for the PIN; the server log shows the visitor's IP.
-- [ ] The phone keeps the **LAN address** (it can't pass Access yet; QR enrollment spec E7).
+- [ ] Without the token, `curl https://<routers hostname>/api/device/today` is stopped by Access;
+      with `-H "CF-Access-Client-Id: …" -H "CF-Access-Client-Secret: …"` it reaches the server
+      (401 without a device key). `POST /api/device/enroll` reaches the server without either.
+- [ ] The phone enrolls by scanning the console's QR through the hostname and its shift data
+      arrives.
+- [ ] Before the shared network: `docker network create --internal sister-internal` once
+      (`compose.sister.yaml`, plan T2.3).
 
 **Backups**
 

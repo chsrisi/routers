@@ -92,6 +92,15 @@ class Settings:
     public_address: str = field(
         default_factory=lambda: (get_config_value("PUBLIC_ADDRESS") or "").strip()
     )
+    # Cloudflare Access service token the phone sends through the public hostname
+    # (ROUTERS_DELTA round 4, E7). The id may be in .env; the secret only as a file secret
+    # (`.secrets/device_access_client_secret`, mounted by compose.tunnel.yaml). Both or neither.
+    device_access_client_id: str = field(
+        default_factory=lambda: (get_config_value("DEVICE_ACCESS_CLIENT_ID") or "").strip()
+    )
+    device_access_client_secret: str = field(
+        default_factory=lambda: (get_config_value("DEVICE_ACCESS_CLIENT_SECRET") or "").strip()
+    )
     photo_dir: str = field(default_factory=lambda: get_config_value("PHOTO_DIR", "./data/photos"))
     # Operations day (the phone opens a shift at ops_start on its own, the server closes it at
     # ops_end). Local time of the operations.

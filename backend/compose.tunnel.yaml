@@ -6,17 +6,27 @@
 #   docker compose -f compose.yaml -f compose.prod.yaml -f compose.tunnel.yaml up -d
 #
 # Outbound only: no host port is published for cloudflared, and the LAN port WEB_PORT stays as
-# it is (the phone uses the LAN address until it can send an Access service token: QR enrollment
-# spec E7). The tunnel is remotely managed: its public hostname is set in the Cloudflare
-# dashboard (Zero Trust → Networks → Tunnels → routers → Public hostnames), pointing at the
-# console service on this network:
+# it is. The tunnel is remotely managed: its public hostname is set in the Cloudflare dashboard
+# (Zero Trust → Networks → Tunnels → routers → Public hostnames), pointing at the console service
+# on this network (the console's nginx forwards /api/ to the server):
 #
-#   <routers hostname>  →  http://console:80     (Access: e-mail one-time PIN)
+#   <routers hostname>  →  http://console:80
 #
-# Create the Access application before the hostname, or the console is public in between.
+# Three Access applications on that hostname, by path (the most specific path wins; ROUTERS_DELTA
+# round 4, E7). Create them before the hostname, or the console is public in between:
 #
-# Required file (never committed; backend/.gitignore covers .secrets/):
-#   .secrets/cloudflared_token   the tunnel token from the dashboard, one line
+#   <routers hostname>                     console: e-mail one-time PIN
+#   <routers hostname>/api/device          the phone: Service Auth, service token "routers-phone"
+#   <routers hostname>/api/device/enroll   Bypass (the one-time code is the gate; rate-limited)
+#
+# The phone gets the service token from the server when it enrolls and in every /today answer,
+# never from the QR. PUBLIC_ADDRESS is then https://<routers hostname>.
+#
+# Required files (never committed; backend/.gitignore covers .secrets/):
+#   .secrets/cloudflared_token                the tunnel token from the dashboard, one line
+#   .secrets/device_access_client_secret      the service token's Client Secret, one line (empty
+#                                             until the token exists); its Client ID is
+#                                             DEVICE_ACCESS_CLIENT_ID in .env
 #
 # Compose (without Swarm) bind-mounts file secrets with their host owner and mode; `mode:` is not
 # applied. The image runs as UID 65532, so hand the token to that UID:
@@ -36,6 +46,9 @@ services:
   server:
     environment:
       - FORWARDED_ALLOW_IPS=${TUNNEL_CLOUDFLARED_IP:-10.254.253.6}
+    secrets:
+      - source: device_access_client_secret
+        mode: 444
     networks:
       default:
       tunnel:
@@ -74,3 +87,5 @@ networks:
 secrets:
   cloudflared_token:
     file: ./.secrets/cloudflared_token
+  device_access_client_secret:
+    file: ./.secrets/device_access_client_secret

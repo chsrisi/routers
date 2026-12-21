@@ -154,3 +154,34 @@ def test_without_public_address_development_offers_the_console_origin(client):
 def test_an_unknown_device_gets_404(client, public_address):
     r = _code(client, admin(client), 999)
     assert r.status_code == 404 and r.json()["code"] == "device_not_found"
+
+
+def test_the_phone_gets_the_access_token_on_enroll_and_today(client, public_address, monkeypatch):
+    """E7: the Cloudflare Access service token reaches the phone with its key, and again on
+    /today (so a rotated token reaches it), but never in the QR."""
+    from src.services import enrollment_service
+
+    monkeypatch.setattr(
+        enrollment_service,
+        "settings",
+        dataclasses.replace(
+            enrollment_service.settings,
+            device_access_client_id="abc.access",
+            device_access_client_secret="s3cret",
+        ),
+    )
+    h = admin(client)
+    dev = _device(client, h)
+    body = _code(client, h, dev["id"]).json()
+    assert "s3cret" not in body["qr_text"] and "access" not in body
+    r = client.post("/api/device/enroll", json={"code": body["code"]}).json()
+    assert r["access"] == {"client_id": "abc.access", "client_secret": "s3cret"}
+    today = client.get("/api/device/today", headers={"Authorization": f"Bearer {r['key']}"})
+    assert today.json()["access"] == {"client_id": "abc.access", "client_secret": "s3cret"}
+
+
+def test_without_an_access_token_the_phone_gets_null(client, public_address):
+    h = admin(client)
+    dev = _device(client, h)
+    r = client.post("/api/device/enroll", json={"code": _code(client, h, dev["id"]).json()["code"]})
+    assert r.json()["access"] is None

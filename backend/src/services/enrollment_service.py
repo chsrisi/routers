@@ -16,6 +16,15 @@ from src.timezone import utcnow
 CODE_TTL = timedelta(minutes=10)
 
 
+def device_access() -> dict[str, str] | None:
+    """The Cloudflare Access service token for the phone (E7), or None when not configured.
+    Given only to a phone that used a code or holds a valid key, never put in the QR."""
+    cid, secret = settings.device_access_client_id, settings.device_access_client_secret
+    if not (cid and secret):
+        return None
+    return {"client_id": cid, "client_secret": secret}
+
+
 def address(fallback: str | None) -> str:
     """The address the phone should use: PUBLIC_ADDRESS; in development the console's own
     origin when it's unset (P-7)."""
@@ -65,4 +74,4 @@ async def enroll(text: str, ip: str) -> dict[str, Any]:
     device, key = done
     public = {k: device[k] for k in ("id", "name", "driver_name")}
     await conn_mgr.send({"type": "device_enrolled", "device": public})
-    return {"key": key, "device": public}
+    return {"key": key, "device": public, "access": device_access()}

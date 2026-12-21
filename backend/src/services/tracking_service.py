@@ -11,7 +11,7 @@ from src.config import settings
 from src.domain.shifts import shift_for
 from src.exceptions import DomainException
 from src.models import MAX_PHOTO_BYTES, Device
-from src.services import payloads, processing
+from src.services import enrollment_service, payloads, processing
 from src.services.managers import conn_mgr
 from src.services.queries import photos as photo_queries
 from src.services.queries import places as place_queries
@@ -22,8 +22,10 @@ from src.timezone import utcnow
 
 
 def today(device: Device) -> dict[str, Any]:
+    """The phone's day. `access` carries the current Cloudflare Access service token (E7), so a
+    rotated token reaches every phone before the old one is removed."""
     shift = shift_queries.open_shift_of(device.id)
-    return payloads.today_payload(
+    return {"access": enrollment_service.device_access()} | payloads.today_payload(
         device,
         shift,
         photo_queries.photo_kinds(shift["id"]) if shift else [],

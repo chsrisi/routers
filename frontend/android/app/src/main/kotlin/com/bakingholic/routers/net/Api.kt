@@ -2,6 +2,7 @@ package com.bakingholic.routers.net
 
 import com.bakingholic.routers.BuildConfig
 import com.bakingholic.routers.core.Store
+import com.bakingholic.routers.enroll.DeviceAccess
 import com.bakingholic.routers.settings.Prefs
 import java.io.File
 import java.io.IOException
@@ -30,6 +31,7 @@ class Api(private val prefs: Prefs) {
         .url(prefs.serverUrl + path)
         .header("Authorization", "Bearer ${prefs.deviceKey}")
         .header("X-App-Version", BuildConfig.VERSION_NAME)
+        .apply { prefs.access?.headers()?.forEach { (k, v) -> header(k, v) } }
 
     private fun call(req: Request): JsonObject {
         client.newCall(req).execute().use { res ->
@@ -65,9 +67,10 @@ class Api(private val prefs: Prefs) {
     companion object {
         /**
          * Trades a one-time enrollment code for this device's key (`POST /api/device/enroll`, the
-         * only call without a key; QR_ENROLLMENT_SPEC §4.2). Returns the key. Blocking.
+         * only call without a key; QR_ENROLLMENT_SPEC §4.2): the key and the Access token update
+         * (E7). Through the tunnel this path bypasses Access. Blocking.
          */
-        fun enroll(server: String, code: String): String {
+        fun enroll(server: String, code: String): Pair<String, DeviceAccess.Update> {
             val body = buildJsonObject { put("code", code) }.toString().toRequestBody("application/json".toMediaType())
             val req = Request.Builder()
                 .url(server.trim().trimEnd('/') + "/api/device/enroll")
@@ -77,9 +80,10 @@ class Api(private val prefs: Prefs) {
             client.newCall(req).execute().use { res ->
                 val text = res.body.string()
                 if (!res.isSuccessful) throw ApiException(res.code, text.take(300))
-                return Json { ignoreUnknownKeys = true }.parseToJsonElement(text).jsonObject["key"]
-                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                val answer = Json { ignoreUnknownKeys = true }.parseToJsonElement(text).jsonObject
+                val key = (answer["key"] as? kotlinx.serialization.json.JsonPrimitive)?.content
                     ?: throw ApiException(res.code, "no key in the answer")
+                return key to DeviceAccess.update(answer)
             }
         }
 

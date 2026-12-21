@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.bakingholic.routers.BuildConfig
+import com.bakingholic.routers.enroll.DeviceAccess
 
 /** Settings and the local shift state. SharedPreferences: read synchronously from the service,
  *  the alarm receivers and the UI. */
@@ -18,6 +19,24 @@ class Prefs(context: Context) {
         get() = sp.getString("key", "") ?: ""
         set(v) = sp.edit { putString("key", v.trim()) }
     val configured: Boolean get() = serverUrl.isNotBlank() && deviceKey.isNotBlank()
+
+    /** Cloudflare Access service token (E7), from the server; empty on the LAN. */
+    var accessClientId: String
+        get() = sp.getString("access_id", "") ?: ""
+        set(v) = sp.edit { putString("access_id", v) }
+    var accessClientSecret: String
+        get() = sp.getString("access_secret", "") ?: ""
+        set(v) = sp.edit { putString("access_secret", v) }
+    val access: DeviceAccess? get() = DeviceAccess.of(accessClientId, accessClientSecret)
+
+    /** Applies an answer's `access` field (enroll, /today). */
+    fun apply(update: DeviceAccess.Update) {
+        when (update) {
+            DeviceAccess.Update.Keep -> Unit
+            DeviceAccess.Update.Clear -> { accessClientId = ""; accessClientSecret = "" }
+            is DeviceAccess.Update.Set -> { accessClientId = update.access.clientId; accessClientSecret = update.access.clientSecret }
+        }
+    }
 
     // Operations window (from the server's /today; defaults until the first sync).
     var opsStart: String

@@ -31,6 +31,7 @@
 | T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | built; check at both widths on the mock still to do (mock off at the maintainer's word) |
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e), waits for the maintainer's review and the T3.5 re-check |
 | T3.4 | Phone setup: Scan QR / code / key, enroll call, "Connect again" | built, checked on the AVD at the phone's size; waits for the maintainer's review |
+| T3.6 | The phone through the public tunnel: Access service token from enroll and `/today`, `CF-Access-*` headers, Access applications by path (E7) | built, waits for the maintainer's review and the tunnel values |
 | T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | blocked: order-checker #99 merge; the maintainer's OK to install on the phone |
 
 ## 3. Open tasks
@@ -177,6 +178,13 @@ Planning defaults (the maintainer can veto):
 - Setup card: Scan QR (primary), Enter the code, Enter a key; the QR text parser and code
   normalisation (JVM tests); the enroll call; "Connect again" behind a confirmation; strings in
   English and Indonesian; AVD check at the phone's size.
+
+#### T3.6 The phone through the tunnel (E7, ROUTERS_DELTA round 4)
+
+- `DEVICE_ACCESS_CLIENT_ID` / `_SECRET` (file secret in `compose.tunnel.yaml`); `access` in the
+  enroll and `/today` answers; the app keeps it and sends `CF-Access-*` on every call; three
+  Access applications by path (OPERATIONS "Domain access"). Tests: the token on enroll and
+  today, never in the QR; the app's update rules (keep, clear, set) and headers.
 
 #### T3.5 Re-check and acceptance (blocked)
 

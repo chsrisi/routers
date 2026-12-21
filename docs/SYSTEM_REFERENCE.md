@@ -79,6 +79,9 @@ On the phone the setup card offers **Scan QR** (the camera sheet, `ui/camera/`; 
 tap; only `rt-enroll:1:` QRs are taken, others get "Not a Routers code"), **Enter the code** (with
 the server) and **Enter a key**. "Connect again…" on the connection card asks first, since the
 phone stops sending until it is connected again. The decoder (`enroll/QrDecoder.kt`) reads QR only.
+Through the public hostname the phone passes Cloudflare Access with a service token
+(`DEVICE_ACCESS_CLIENT_ID` / `_SECRET`): the enroll and `/today` answers carry it as `access`
+(`null` without one), and the app sends `CF-Access-Client-Id` / `-Secret` on every call.
 
 Packages (`frontend/android/.../routers/`): `core`, `settings`, `net`, `shift`, `tracker`,
 `photos`, `ui`, `updater` (`docs/CODE_RULES.md` §2.2). Debug builds install as

@@ -138,3 +138,28 @@ implementing on routers' side, with the final fixed changes waiting for #99 merg
 | --- | --- | --- |
 | E1–E8 | QR enrollment | ✅ as recommended (veto possible until the #99 merge) |
 | Camera | Copied camera code | ⚠️ revisit at the #99 merge |
+
+## Round 4 (2026-12-21)
+
+Maintainer: "E7: the service must work on public, so do add Cloudflare Access and the tunnel
+setting." T2.2 and T2.3 go ahead.
+
+### Decisions
+
+| # | Decision |
+| --- | --- |
+| E7 | **The phone works through the public tunnel.** One hostname with three Access applications by path: the console (e-mail one-time PIN), `/api/device` (Service Auth, a service token for the phones), `/api/device/enroll` (Bypass: the one-time code, rate-limited, is the gate). The server gives the token to a phone with its key on enroll and in every `/today` answer, so a rotated token reaches every phone; it is never in the QR. `PUBLIC_ADDRESS` is the public hostname. Replaces round 3's "LAN enrollment only". |
+
+### Consequences
+
+- Settings `DEVICE_ACCESS_CLIENT_ID` (env) and `DEVICE_ACCESS_CLIENT_SECRET` (file secret, mounted
+  by `compose.tunnel.yaml`). The enroll and `/today` answers gain `access` (additive).
+- The app sends `CF-Access-Client-Id` / `-Secret` on every call when it has both halves.
+- Typing a key (the last fallback) works on the LAN only; through the hostname, scan or type the
+  code, which brings the token.
+
+### Open questions
+
+| # | Question | State |
+| --- | --- | --- |
+| E7 | Tunnel for the phone | ✅ public through Access (round 4) |
