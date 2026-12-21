@@ -1,6 +1,7 @@
 """The FastAPI app: logging, startup rules, error handlers, routers, the scheduler."""
 
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -24,18 +25,31 @@ from src.routers import (
     meta,
     websocket,
 )
-from src.services import scheduler
+from src.services import oc_client, scheduler
 from src.settings_guard import enforce_startup_rules
 from src.version import VERSION
 
 __all__ = ["VERSION", "app"]
 
 configure_logging()
+log = logging.getLogger("routers.main")
+
+
+async def _log_order_checker() -> None:
+    """Readiness note for the order-checker login (T2.4); never blocks or fails startup."""
+    client = oc_client.client()
+    if client is None:
+        log.info("order-checker login not set up (OC_INTERNAL_URL)")
+    elif await asyncio.to_thread(client.healthy):
+        log.info("order-checker login: %s reachable", settings.oc_internal_url)
+    else:
+        log.warning("order-checker login: %s not reachable now", settings.oc_internal_url)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     enforce_startup_rules()
+    await _log_order_checker()
     task = asyncio.create_task(scheduler.run()) if settings.run_scheduler else None
     yield
     if task:

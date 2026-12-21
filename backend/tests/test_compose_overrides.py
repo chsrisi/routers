@@ -144,3 +144,13 @@ def test_sister_network_is_external_and_joined_by_the_server_only():
     server = sister["services"]["server"]
     assert set(server["networks"]) == {"default", "sister-internal"}
     assert "ports" not in server
+
+
+def test_order_checker_key_is_a_file_on_the_server():
+    """T2.4: routers' service key reaches the server as a file secret, never from .env."""
+    sister = _load("compose.sister.yaml")
+    assert sister["secrets"] == {"oc_service_key": {"file": "./.secrets/oc_service_key"}}
+    assert _server_secret_sources(sister) == {"oc_service_key"}
+    assert _server_secret_sources(sister) <= set(Settings.__dataclass_fields__)
+    env = dict(e.split("=", 1) for e in sister["services"]["server"]["environment"])
+    assert env == {"OC_INTERNAL_URL": "${OC_INTERNAL_URL:-http://oc-internal:8001}"}

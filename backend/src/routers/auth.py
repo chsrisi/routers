@@ -1,9 +1,10 @@
-"""Console login, refresh and logout (UNIFIED_LOGIN_SPEC §8; the order-checker handoff is T2.4)."""
+"""Console login (routers' own, or handed over by order-checker), refresh and logout
+(UNIFIED_LOGIN_SPEC §8 and §10)."""
 
 from fastapi import APIRouter, Request
 
 from src.dependencies import ConsoleUser
-from src.models import LoginIn, RefreshIn
+from src.models import LoginIn, RefreshIn, SsoIn
 from src.services import auth_service
 
 router = APIRouter(prefix="/api", tags=["admin"])
@@ -19,9 +20,18 @@ def login(body: LoginIn, request: Request) -> dict:
     )
 
 
+@router.post("/auth/sso")
+def sso(body: SsoIn, request: Request) -> dict:
+    return auth_service.sso_login(
+        body.code,
+        ip_address=request.client.host if request.client else None,
+        agent=request.headers.get("user-agent"),
+    )
+
+
 @router.post("/auth/refresh")
-def refresh(body: RefreshIn) -> dict:
-    return auth_service.refresh(body.refresh_token)
+async def refresh(body: RefreshIn) -> dict:
+    return await auth_service.refresh_session(body.refresh_token)
 
 
 @router.post("/auth/logout")

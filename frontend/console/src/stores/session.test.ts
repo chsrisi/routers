@@ -91,3 +91,48 @@ describe('session role', () => {
     expect(s.canEdit).toBe(true)
   })
 })
+
+describe('login handed over by order-checker (plan T2.4)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    vi.unstubAllGlobals()
+  })
+
+  it('redeems the code, keeps the tokens and takes over the language', async () => {
+    const { useLanguage, setLanguage } = await import('../i18n')
+    setLanguage('en')
+    const fetch = vi.fn(async (url: string) =>
+      url === '/api/admin/me'
+        ? json(200, { username: 'dina', role: 'viewer' })
+        : json(200, { access_token: 'A', refresh_token: 'R', username: 'dina', lang: 'id' }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const s = useSession()
+    s.ssoError = 'old'
+    await s.sso('the-code')
+    expect(fetch).toHaveBeenCalledWith('/api/auth/sso', expect.objectContaining({ body: JSON.stringify({ code: 'the-code' }) }))
+    expect([s.token, s.loggedIn, s.role, s.ssoError]).toEqual(['A', true, 'viewer', ''])
+    expect(useLanguage().lang.value).toBe('id')
+    setLanguage('en')
+  })
+
+  it('ends a session already open here first', async () => {
+    const fetch = vi.fn(async (url: string) =>
+      url === '/api/admin/me' ? json(200, { username: 'dina', role: 'admin' }) : json(200, { access_token: 'A2', refresh_token: 'R2', username: 'dina' }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const s = useSession()
+    s.store({ access_token: 'A', refresh_token: 'R', username: 'admin' })
+    await s.sso('the-code')
+    expect(fetch.mock.calls.map((c) => c[0])).toEqual(['/api/auth/logout', '/api/auth/sso', '/api/admin/me'])
+    expect(s.token).toBe('A2')
+  })
+
+  it('stays logged out when the code is refused', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(400, { detail: 'x', code: 'sso_code_invalid' })))
+    const s = useSession()
+    await expect(s.sso('the-code')).rejects.toMatchObject({ code: 'sso_code_invalid' })
+    expect([s.token, s.loggedIn]).toEqual([null, false])
+  })
+})

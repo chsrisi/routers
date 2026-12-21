@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { HttpClient, type TokenSource } from '../api/http'
+import { asLang, setLanguage } from '../i18n'
 
 export const TOKEN_KEY = 'rt.token'
 export const REFRESH_KEY = 'rt.refresh'
@@ -55,6 +56,8 @@ export const useSession = defineStore('session', {
     loggedIn: false,
     token: read(TOKEN_KEY) as string | null,
     refreshToken: read(REFRESH_KEY) as string | null,
+    /** Why the login handed over by order-checker failed; shown on the login page. */
+    ssoError: '' as string,
   }),
   getters: {
     canEdit: (state) => state.role === 'admin',
@@ -111,6 +114,17 @@ export const useSession = defineStore('session', {
       const pair = await this.plainClient().post<TokenPair>('/api/auth/login', { username, password })
       this.store(pair)
       await this.loadMe()
+      this.loggedIn = true
+    },
+    /** Signs in with the one-time code order-checker handed over (plan T2.4); takes over the
+     *  user's order-checker language. A session already open here is ended first. */
+    async sso(code: string) {
+      if (this.token || this.refreshToken) await this.logout()
+      const pair = await this.plainClient().post<TokenPair & { lang?: string }>('/api/auth/sso', { code })
+      this.store(pair)
+      if (pair.lang) setLanguage(asLang(pair.lang))
+      await this.loadMe()
+      this.ssoError = ''
       this.loggedIn = true
     },
     /** Who this session is and what it may do. */

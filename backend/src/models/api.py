@@ -23,6 +23,12 @@ class RefreshIn(BaseModel):
     refresh_token: str = Field(max_length=2000)
 
 
+class SsoIn(BaseModel):
+    """The one-time code order-checker's console handed over (`/sso#code=...`, T2.4)."""
+
+    code: str = Field(max_length=256)
+
+
 class PointIn(BaseModel):
     client_id: str
     t: AwareDatetime

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NButton, NCard, NForm, NFormItem, NInput, useMessage } from 'naive-ui'
+import { NAlert, NButton, NCard, NForm, NFormItem, NInput, useMessage } from 'naive-ui'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSession } from '../stores/session'
@@ -16,6 +16,7 @@ async function submit() {
   busy.value = true
   try {
     await session.login(username.value, password.value)
+    session.ssoError = ''
     await router.push('/')
   } catch (e) {
     msg.error(errorText(e))
@@ -28,6 +29,7 @@ async function submit() {
 <template>
   <div style="display: grid; place-items: center; min-height: 80vh">
     <NCard title="Routers" style="max-width: 360px">
+      <NAlert v-if="session.ssoError" type="warning" :show-icon="false" style="margin-bottom: 12px">{{ session.ssoError }}</NAlert>
       <NForm @submit.prevent="submit">
         <NFormItem label="Username"><NInput v-model:value="username" /></NFormItem>
         <NFormItem label="Password"><NInput v-model:value="password" type="password" show-password-on="click" @keyup.enter="submit" /></NFormItem>

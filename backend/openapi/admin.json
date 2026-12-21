@@ -325,6 +325,21 @@
         "title": "ShiftPatch",
         "type": "object"
       },
+      "SsoIn": {
+        "description": "The one-time code order-checker's console handed over (`/sso#code=...`, T2.4).",
+        "properties": {
+          "code": {
+            "maxLength": 256,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SsoIn",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2210,6 +2225,49 @@
           }
         },
         "summary": "Refresh",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/auth/sso": {
+      "post": {
+        "operationId": "sso_api_auth_sso_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Sso Api Auth Sso Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sso",
         "tags": [
           "admin"
         ]

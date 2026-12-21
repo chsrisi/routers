@@ -78,3 +78,15 @@ def test_secrets_dir_replaces_the_local_secret_files(tmp_path, monkeypatch):
     paths = _secret_paths("DATABASE_URL")
     assert tmp_path / "database_url" in paths
     assert not any(".secrets" in str(p) for p in paths)
+
+
+@pytest.mark.parametrize(
+    "half", [{"oc_internal_url": "http://oc-internal:8001"}, {"oc_service_key": "ocs_1.x"}]
+)
+@pytest.mark.parametrize("env", ["production", "development"])
+def test_order_checker_login_needs_both_address_and_key(half, env):
+    """T2.4: half a setup would leave `/api/auth/sso` answering 409 without saying why."""
+    problems = collect_violations(GuardInputs(env, replace(GOOD, **half)))
+    assert any("OC_INTERNAL_URL" in p for p in problems)
+    both = replace(GOOD, oc_internal_url="http://oc-internal:8001", oc_service_key="ocs_1.x")
+    assert collect_violations(GuardInputs(env, both)) == []

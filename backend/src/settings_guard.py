@@ -39,6 +39,8 @@ def collect_violations(cfg: GuardInputs) -> list[str]:
     problems: list[str] = []
     if s.ops_start >= s.ops_end:
         problems.append("OPS_START must be before OPS_END (one operations day)")
+    if bool(s.oc_internal_url) != bool(s.oc_service_key):
+        problems.append("OC_INTERNAL_URL and OC_SERVICE_KEY go together (order-checker login)")
     if not cfg.production_rules:
         return problems
     if s.admin_password.strip() in PLACEHOLDER_PASSWORDS:

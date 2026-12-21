@@ -207,3 +207,23 @@ it ships with its step 23).** It matches the shapes above. Details for routers' 
 - `GET /healthz` on `oc-internal:8001` answers `{"status": "ok"}` (for routers' readiness log).
 - Acceptance on the server, after the combined release, together with routers' T2.4 (order-checker
   T24.6).
+
+**Built on routers' side (2026-12-21, plan T2.4, branch `feat/project-structure`, local).**
+
+- `services/oc_client.py` (httpx, 2 s connect / 5 s timeout, no redirects). Only a clear answer
+  counts: 400 on redeem is an invalid code; 401, 429, 5xx, a timeout or an odd body is
+  "unavailable". A refused key is logged as an error.
+- `POST /api/auth/sso {code}`: the code must be url-safe (16–128 characters) before order-checker
+  is asked; 400 `sso_code_invalid`, 503 `sso_unavailable`, 409 `sso_not_configured`. The session
+  is `source: oc`, `username` = `sub`, `oc_sid` = `sid`, `checked_at` = now; the answer adds
+  `lang`.
+- Recheck: the scheduler asks about every `oc` session not confirmed in the last 55 s (so about
+  once a minute), stopping at the first unusable answer; every refresh of an `oc` session asks
+  first. `active: false` revokes the session and closes its sockets (4401); a changed
+  `routers_role` is taken over. Unavailable: no refresh (401), the access token runs out (L3).
+- Console: `main.ts` reads `/sso#code=`, replaces the address with the console's root, signs in
+  and takes over `lang`; a failure shows on the login page. A session already open in that
+  browser is logged out first.
+- "Log out everywhere" is scoped to the user **and** source, so the local `admin` and an
+  order-checker user named `admin` stay apart.
+- Deploy: `compose.sister.yaml` sets `OC_INTERNAL_URL` and mounts `.secrets/oc_service_key`.

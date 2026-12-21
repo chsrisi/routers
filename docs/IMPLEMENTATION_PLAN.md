@@ -26,7 +26,7 @@
 | T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | built, waits for the maintainer's review |
 | T2.2 | Read-only `viewer` role | built, waits for the maintainer's review |
 | T2.3 | Shared internal network `compose.sister.yaml` | built, waits for the maintainer's review |
-| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | ready to build: order-checker's side is built (feat/unified-login, unreleased); needs the maintainer's OK for httpx as a runtime dependency |
+| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | built (httpx accepted, delta round 5); waits for the maintainer's review and the combined acceptance with order-checker's step 24 on the server |
 | T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |
 | T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | built; check at both widths on the mock still to do (mock off at the maintainer's word) |
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e), waits for the maintainer's review and the T3.5 re-check |
@@ -129,12 +129,16 @@ Planning defaults (the maintainer can veto):
   server container only; tests like `test_compose_overrides.py` (external, only `server`
   attached, no published port).
 
-#### T2.4 Login handoff from order-checker (blocked)
+#### T2.4 Login handoff from order-checker
 
 - `/sso` page (code from the fragment), `POST /api/auth/sso` redeeming the code at
   order-checker's `POST /internal/auth/handoff/redeem` with routers' service key
-  (`UNIFIED_LOGIN_SPEC.md` §10, final), `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
-  a runtime dependency (asked at this task) and order-checker's endpoints.
+  (`UNIFIED_LOGIN_SPEC.md` §10, final), `oc` sessions, the introspection recheck (60 s). `httpx`
+  as a runtime dependency (accepted, delta round 5).
+- **Accept:** SYSTEM_REFERENCE §7 checks; on the server after both releases, together with
+  order-checker's T24.6: "Open routers" lands logged in with the right role and language, an
+  order-checker logout ends the routers session within about a minute, and routers' own login
+  still works with order-checker stopped.
 
 ### Step 3: QR enrollment of a phone
 

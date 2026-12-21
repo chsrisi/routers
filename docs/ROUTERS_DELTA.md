@@ -163,3 +163,28 @@ setting." T2.2 and T2.3 go ahead.
 | # | Question | State |
 | --- | --- | --- |
 | E7 | Tunnel for the phone | ✅ public through Access (round 4) |
+
+## Round 5 (2026-12-21)
+
+Maintainer: "the rest of step 2 you have the go ahead / the new deps accepted."
+
+### Decisions
+
+| # | Decision |
+| --- | --- |
+| D1 | **httpx is a runtime dependency** of the backend (moved from the dev group): the order-checker client (T2.4), later the routing provider (T1.3) and order-checker's routes (T1.4). |
+| D2 | T2.4 goes ahead against order-checker's final shapes (UNIFIED_LOGIN_SPEC §10). |
+
+### Consequences
+
+- `OC_INTERNAL_URL` (env, set by `compose.sister.yaml`) and `OC_SERVICE_KEY` (file secret
+  `.secrets/oc_service_key`); both or neither (startup rule).
+- New public route `POST /api/auth/sso`; error codes `sso_code_invalid`, `sso_unavailable`,
+  `sso_not_configured`. The phone API is unchanged.
+
+### Open questions
+
+| # | Question | State |
+| --- | --- | --- |
+| D1 | httpx at runtime | ✅ accepted (round 5) |
+| T2.4 | Combined acceptance with order-checker's step 24 | 📌 on the server after both releases |

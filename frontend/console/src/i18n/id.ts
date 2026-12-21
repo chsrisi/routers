@@ -75,5 +75,9 @@ export const id: Dict = {
   'enroll.done': "Terhubung: {name}",
   'enroll.typeKey': "Ketik kunci saja",
   'enroll.connect': "Hubungkan ponsel",
+  'sso.invalid': "Tautan masuk dari order-checker tidak valid atau sudah kedaluwarsa. Buka Routers dari order-checker lagi.",
+  'sso.unavailable': "Order-checker belum bisa memastikan login sekarang. Coba lagi sebentar, atau masuk di sini.",
+  'sso.notConfigured': "Masuk lewat order-checker belum diatur di server ini. Masuk di sini.",
+  'sso.failed': "Masuk dari order-checker gagal. Coba lagi, atau masuk di sini.",
   'enroll.notConfigured': "Alamat server untuk ponsel belum diatur (PUBLIC_ADDRESS). Ketik kunci saja, atau tanyakan administrator.",
 }

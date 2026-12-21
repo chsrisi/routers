@@ -27,6 +27,7 @@
   "POST /api/auth/logout": "console",
   "POST /api/auth/logout-all": "console",
   "POST /api/auth/refresh": "public",
+  "POST /api/auth/sso": "public",
   "POST /api/device/enroll": "public",
   "POST /api/device/ingest": "device",
   "POST /api/device/photos": "device",

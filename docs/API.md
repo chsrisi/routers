@@ -12,6 +12,9 @@
   old refresh token is spent). `POST /api/auth/logout` ends this session;
   `POST /api/auth/logout-all` ends every session of the user (`{ended: n}`). The WebSocket closes
   with code 4401 when its session ends.
+- **Console, from order-checker:** `POST /api/auth/sso` `{code}` (the one-time code from
+  `/sso#code=<code>`) → the same pair plus `lang` (`id` or `en`). The session is rechecked with
+  order-checker about once a minute and at each refresh.
 - **Phone:** `Authorization: Bearer rt_<id>.<secret>` (device key).
 
 ## HTTP endpoints
@@ -40,8 +43,11 @@ reused for another meaning (`backend/src/exceptions.py`).
 | --- | --- | --- |
 | `missing_token` | 401 | No admin token |
 | `invalid_token` | 401 | Access token invalid or expired, or its session ended (logout, revoked, expired) |
-| `invalid_refresh_token` | 401 | Refresh token invalid, expired, already used, or its session ended |
+| `invalid_refresh_token` | 401 | Refresh token invalid, expired, already used, or its session ended (for an order-checker session also: order-checker ended it or can't be asked) |
 | `not_admin` | 403 | A write by a read-only viewer session, or a token that isn't a console session |
+| `sso_code_invalid` | 400 | Order-checker login code malformed, unknown, used or expired (one answer for all) |
+| `sso_unavailable` | 503 | Order-checker can't be asked now (down, busy, or it refused routers' key) |
+| `sso_not_configured` | 409 | `OC_INTERNAL_URL` / `OC_SERVICE_KEY` not set |
 | `wrong_credentials` | 401 | Console login with a wrong username or password |
 | `invalid_device_key` | 401 | Missing, malformed, unknown, rotated or disabled device key |
 | `device_not_found`, `place_not_found`, `route_not_found`, `shift_not_found`, `flag_not_found`, `photo_not_found` | 404 | The id does not exist (`detail`: "not found") |

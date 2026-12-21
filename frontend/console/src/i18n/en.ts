@@ -77,6 +77,10 @@ export const en = {
   'enroll.done': "Connected: {name}",
   'enroll.typeKey': "Type the key instead",
   'enroll.connect': "Connect a phone",
+  'sso.invalid': "The login link from order-checker is invalid or has expired. Open Routers from order-checker again.",
+  'sso.unavailable': "Order-checker can't confirm the login right now. Try again in a minute, or log in here.",
+  'sso.notConfigured': "Login through order-checker is not set up on this server. Log in here.",
+  'sso.failed': "The login from order-checker didn't work. Try again, or log in here.",
   'enroll.notConfigured': "The server's address for phones isn't set (PUBLIC_ADDRESS). Type the key instead, or ask the administrator.",
 } as const satisfies Record<string, Entry>
 

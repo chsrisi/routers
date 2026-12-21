@@ -22,8 +22,10 @@ def create_session(
     agent: str | None,
     source: str = "local",
     oc_sid: str | None = None,
+    checked_at: datetime | None = None,
 ) -> None:
-    """A new session with its first refresh token."""
+    """A new session with its first refresh token. `checked_at`: when order-checker last
+    confirmed an `oc` session."""
     with get_db() as db:
         db.add(
             AuthSession(
@@ -32,6 +34,7 @@ def create_session(
                 role=role,
                 source=source,
                 oc_sid=oc_sid,
+                checked_at=checked_at,
                 expires_at=expires_at,
                 last_seen_at=utcnow(),
                 ip_address=ip_address,
@@ -57,7 +60,7 @@ def touch_live_session(sid: str, username: str) -> dict[str, Any] | None:
                 AuthSession.expires_at > now,
             )
             .values(last_seen_at=now)
-            .returning(AuthSession.id, AuthSession.username, AuthSession.role)
+            .returning(AuthSession.id, AuthSession.username, AuthSession.role, AuthSession.source)
         ).first()
         db.commit()
         return dict(found._mapping) if found else None
@@ -113,13 +116,18 @@ def revoke_session(sid: str) -> bool:
         return ended is not None
 
 
-def revoke_user_sessions(username: str) -> list[str]:
-    """Ends every live session of a user; returns their ids (to close their sockets)."""
+def revoke_user_sessions(username: str, source: str) -> list[str]:
+    """Ends every live session of a user; returns their ids (to close their sockets). `source`
+    keeps routers' own `admin` apart from an order-checker user of the same name."""
     with get_db() as db:
         sids = list(
             db.scalars(
                 update(AuthSession)
-                .where(AuthSession.username == username, AuthSession.revoked_at.is_(None))
+                .where(
+                    AuthSession.username == username,
+                    AuthSession.source == source,
+                    AuthSession.revoked_at.is_(None),
+                )
                 .values(revoked_at=utcnow())
                 .returning(AuthSession.id)
             )
@@ -128,6 +136,34 @@ def revoke_user_sessions(username: str) -> list[str]:
             db.execute(delete(RefreshToken).where(RefreshToken.session_id.in_(sids)))
         db.commit()
         return sids
+
+
+def oc_sessions_due(checked_before: datetime) -> list[dict[str, Any]]:
+    """Live `oc` sessions order-checker hasn't confirmed since `checked_before` (T2.4)."""
+    now = utcnow()
+    with get_db() as db:
+        rows = db.execute(
+            select(AuthSession.id, AuthSession.username, AuthSession.oc_sid, AuthSession.role)
+            .where(
+                AuthSession.source == "oc",
+                AuthSession.revoked_at.is_(None),
+                AuthSession.expires_at > now,
+                (AuthSession.checked_at.is_(None)) | (AuthSession.checked_at < checked_before),
+            )
+            .order_by(AuthSession.checked_at.asc().nulls_first())
+        ).all()
+        return [dict(r._mapping) for r in rows]
+
+
+def mark_checked(sid: str, role: str) -> None:
+    """Order-checker confirmed the session just now, with this routers role (it may change)."""
+    with get_db() as db:
+        db.execute(
+            update(AuthSession)
+            .where(AuthSession.id == sid, AuthSession.revoked_at.is_(None))
+            .values(checked_at=utcnow(), role=role)
+        )
+        db.commit()
 
 
 def delete_expired(now: datetime | None = None) -> int:

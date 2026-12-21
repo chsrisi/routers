@@ -51,6 +51,17 @@ console request, photo link and WebSocket loads the live session in one statemen
 answers 401 on the next request and closes the session's sockets (close code 4401). A refresh
 token works once (deleted and read in one statement) and rotates; the session's expiry moves
 with it. The scheduler removes expired sessions every minute. Device keys are separate.
+**Login through order-checker** (plan T2.4, UNIFIED_LOGIN_SPEC §10): order-checker's console
+opens `/sso#code=<code>`; the console takes the code out of the address bar and posts it to
+`POST /api/auth/sso`, which redeems it at `OC_INTERNAL_URL` (`services/oc_client.py`, httpx,
+service key `OC_SERVICE_KEY`) and starts a session with `source` `oc` (`username` is
+order-checker's `sub`, `oc_sid` its session; `admin` → `admin`, `view` → `viewer`) and answers
+the user's language. Order-checker confirms each `oc` session about once a minute (the
+scheduler) and at every refresh: a session that is over there is revoked here and its sockets
+closed; a changed role is taken over. When order-checker can't answer, the access token keeps
+working until it runs out and the refresh is refused, so routers' own login applies (L3). The
+recheck stops at the first unusable answer (a refused key counts toward order-checker's
+lockout). "Log out everywhere" ends the sessions of the same user and `source`.
 **Roles** (`permissions.py`, `tests/contracts/route_roles.json`): `admin` may do everything;
 `viewer` (read only; order-checker's `routers_role: view`, T2.4) may call every GET, the
 WebSocket, photo links, the route preview and logout; every other console route answers 403

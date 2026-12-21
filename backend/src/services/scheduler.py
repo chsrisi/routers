@@ -1,12 +1,12 @@
 """Once a minute: close shifts past the end of operations, re-run the detectors on open shifts
 (an ongoing stop keeps growing without new data), tell consoles about silent phones, and remove
-expired console sessions."""
+expired console sessions; then recheck order-checker's sessions (plan T2.4)."""
 
 import asyncio
 import logging
 from datetime import timedelta
 
-from src.services import processing
+from src.services import auth_service, processing
 from src.services.managers import conn_mgr
 from src.services.queries import devices as device_queries
 from src.services.queries import sessions as session_queries
@@ -51,4 +51,8 @@ async def run() -> None:
                 await conn_mgr.send(m)
         except Exception:  # keep the loop alive; the next tick retries
             log.exception("scheduler tick failed")
+        try:
+            await auth_service.end_oc_sessions_that_ended()
+        except Exception:
+            log.exception("order-checker session recheck failed")
         await asyncio.sleep(INTERVAL_S)

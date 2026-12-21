@@ -45,6 +45,25 @@ stack uses it (`--internal`: no route out; neither stack creates it):
 Then add `-f compose.sister.yaml` as the last file. Only the server joins; no port is published.
 Every call over the network still carries a service key.
 
+### Login through order-checker
+
+1. On order-checker, issue routers' service key with its CLI (scopes `auth.handoff.redeem` and
+   `auth.introspect`); it is shown once as `ocs_<id>.<secret>`.
+2. Put it in `backend/.secrets/oc_service_key` (one line), readable by UID 65532:
+   `sudo chown 65532:65532 .secrets/oc_service_key && sudo chmod 400 .secrets/oc_service_key`.
+   `compose.sister.yaml` mounts it and sets `OC_INTERNAL_URL` (default
+   `http://oc-internal:8001`). Both or neither: the server refuses to start with only one.
+3. **Check the key before restarting.** Ten refused keys a minute lock routers out of
+   order-checker for 5 minutes. The server log names a refused key
+   (`order-checker refused routers' service key`) and the startup line says whether
+   `oc-internal` is reachable. Routers asks at most once a minute in the background and stops at
+   the first refusal.
+4. Rotate (L5): issue a second key on order-checker, replace the file, restart routers, then
+   revoke the old key there.
+
+When order-checker is down, open sessions run until their access token ends (15 min); then the
+console shows routers' own login, which always works (break-glass, L4).
+
 ## Console sessions
 
 Console logins are server-side sessions (15 min access tokens, 24 h refresh tokens; see

@@ -101,6 +101,16 @@ class Settings:
     device_access_client_secret: str = field(
         default_factory=lambda: (get_config_value("DEVICE_ACCESS_CLIENT_SECRET") or "").strip()
     )
+    # Login through order-checker (UNIFIED_LOGIN_SPEC §10, plan T2.4): its internal address on
+    # the shared network (`http://oc-internal:8001`, compose.sister.yaml) and routers' service
+    # key `ocs_<id>.<secret>`, only as a file secret (`.secrets/oc_service_key`). Both or
+    # neither; unset, `/api/auth/sso` answers 409 and routers' own login is the only one.
+    oc_internal_url: str = field(
+        default_factory=lambda: (get_config_value("OC_INTERNAL_URL") or "").strip().rstrip("/")
+    )
+    oc_service_key: str = field(
+        default_factory=lambda: (get_config_value("OC_SERVICE_KEY") or "").strip()
+    )
     photo_dir: str = field(default_factory=lambda: get_config_value("PHOTO_DIR", "./data/photos"))
     # Operations day (the phone opens a shift at ops_start on its own, the server closes it at
     # ops_end). Local time of the operations.
