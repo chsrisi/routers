@@ -2,8 +2,8 @@
 
 Side discussion for `chsrisi/order-checker#100`. Checked against routers `5ba1a18` and the
 order-checker review comments on the issue (verified there against `6984e15`, v2.0.0).
-Status: **proposal, waits for the maintainer's go** before it is posted to the issue or sent to
-the order-checker session. No code changes.
+Status: **accepted** (`ROUTERS_DELTA.md` round 2, 2026-12-21), including routers' session model
+(§8). Built in plan step 2.
 
 ## 1. Where routers is today (verified in the code)
 
@@ -89,7 +89,7 @@ it. Routers never touches order-checker's Redis or database.
 | L5 | Service-key rotation | Manual, by the maintainer, with two valid keys during the switch |
 | L6 | Who builds first? | Order-checker: the handoff, redeem and introspect endpoints plus the service-key role. Routers follows with `/sso`, the redeem client and the `viewer` role. |
 
-## 7. What routers would add (later, on a go)
+## 7. What routers adds (plan step 2)
 
 - `PUBLIC`/`SISTER` settings: the order-checker internal URL and the service key path.
 - `/sso` in the console; `POST /api/auth/sso` (redeem the code, issue the session).
@@ -97,3 +97,24 @@ it. Routers never touches order-checker's Redis or database.
 - `compose.sister.yaml` for the shared network, with tests like those in
   `test_compose_overrides.py`.
 - httpx becomes a runtime dependency (also needed for T1.3 and T1.4).
+
+## 8. Routers' sessions (decided: order-checker's style, HS256)
+
+Order-checker's model (read on its `origin/dev`, d70ae7b): RS256 access tokens (15 min) and
+refresh tokens (24 h), both carrying `sid` and `type`; an `auth.sessions` row per login; every
+request verifies the signature and then loads the user together with a live session in one
+query, so logout, an admin logout or a removed user answers 401 on the next request; refresh
+tokens are single use (deleted and read in one statement) and rotate within the same session.
+
+Routers copies the session part and keeps HS256:
+
+- `sessions(id, username, source local|oc, oc_sid, created_at, expires_at, last_seen_at,
+  checked_at, revoked_at, ip_address, agent)` and `refresh_tokens(jti, session_id, expires_at)`.
+- Access token: HS256, `sub`, `sid`, `role`, `type=access`, `iss=routers`, 15 min. Refresh
+  token: `type=refresh`, 24 h, single use, rotated.
+- Every console request and the WebSocket check the session row; revoking closes the session's
+  sockets.
+- `oc` sessions are rechecked with order-checker's introspection at most every 60 s
+  (`checked_at`); a negative answer revokes the routers session.
+- No RS256: nobody else verifies routers' tokens, and the session check makes the signature
+  only a tamper seal.

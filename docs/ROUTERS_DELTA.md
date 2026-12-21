@@ -86,3 +86,36 @@ The answer always says which provider produced it, so the console can show "esti
 | Q11 | PostGIS | ✅ yes |
 | Q12 | Hosting | ✅ same server, separate compose project incl. tunnel |
 | E1–E8 | QR enrollment | ❓ waits for order-checker #99 and the phone |
+
+## Round 2 (2026-12-21)
+
+Maintainer's reply to `UNIFIED_LOGIN_SPEC.md` (routers' answer to the review on
+`chsrisi/order-checker#100`) and to the weighing of order-checker's session style and RS256 for
+routers. Built in this integration iteration (plan step 2).
+
+### Decisions
+
+| # | Decision |
+| --- | --- |
+| Q8 login | **Order-checker is the login master through a one-time code handoff** (`UNIFIED_LOGIN_SPEC.md` §3). Routers never accepts order-checker tokens from a browser: its backend redeems the code with order-checker over the shared internal network and issues its own session. L1–L6 accepted as recommended. |
+| Sessions | **Routers takes order-checker's session style**: a server-side session row per login, the token a signed pointer to it, checked on every request (instant revocation), short access tokens and single-use rotating refresh tokens. Device keys are untouched. |
+| RS256 | **No RS256 on routers.** Its tokens stay HS256 with its own secret: nobody else verifies them, and with a session check on every request the algorithm adds nothing but key handling. If routers ever verifies order-checker JWTs, that is a separate RS256-only verifier. |
+
+### Consequences
+
+- Migration (additive): `sessions` and `refresh_tokens` tables.
+- The console's HTTP client refreshes instead of logging out on a 401; WebSockets close when
+  their session is revoked.
+- Sessions from order-checker carry order-checker's `sid` and are rechecked with
+  `POST /auth/introspect` at most every 60 s.
+- A read-only `viewer` role in routers (L2).
+- `compose.sister.yaml`: the shared `sister-internal` network, only the backend containers.
+- `httpx` becomes a runtime dependency with the order-checker client (T2.4); ask confirmed at that task.
+
+### Open questions
+
+| # | Question | State |
+| --- | --- | --- |
+| Q8 login | One login | ✅ code handoff, order-checker as the master; waits for order-checker's endpoints |
+| Sessions | Routers' session model | ✅ order-checker's style, HS256 |
+| L1–L6 | Unified login details | ✅ as recommended in `UNIFIED_LOGIN_SPEC.md` §6 |

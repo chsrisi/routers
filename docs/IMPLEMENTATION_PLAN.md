@@ -1,7 +1,7 @@
 # Implementation plan
 
 > Scaffold (v0.2.0), as order-checker's `docs/IMPLEMENTATION_PLAN.md`: only open tasks live here.
-> Next step 2, next default P-4 (CLAUDE.md "Planning flow").
+> Next step 3, next default P-7 (CLAUDE.md "Planning flow").
 
 ## 1. How this plan works
 
@@ -23,6 +23,10 @@
 | T1.2 | Console route editor: drag stops, legs and ETAs, assign to today's shift, both widths, i18n | built, waits for the maintainer's review (mock) |
 | T1.3 | Google Routes API provider within the free cap | open (needs a key and the maintainer's go) |
 | T1.4 | Fetch today's route from order-checker | blocked: order-checker's route endpoint (MAP_DISPLAY_SPEC §5) and chsrisi/order-checker#100 |
+| T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | open (ready to start on a go) |
+| T2.2 | Read-only `viewer` role | open |
+| T2.3 | Shared internal network `compose.sister.yaml` | open |
+| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker's handoff, redeem and introspect endpoints and its service-key role |
 
 ## 3. Open tasks
 
@@ -77,5 +81,50 @@ Planning defaults (the maintainer can veto):
 - Fetch today's route (MAP_DISPLAY_SPEC §5) in the morning and on demand; store it with
   `source: oc`; keep the last copy when order-checker is down. Waits for order-checker's endpoint
   and the login decision (chsrisi/order-checker#100).
+
+### Step 2: unified login and sessions (integration iteration)
+
+Refs: `ROUTERS_DELTA.md` round 2, `UNIFIED_LOGIN_SPEC.md` §3–§8, `chsrisi/order-checker#100`.
+
+Planning defaults (the maintainer can veto):
+
+- **P-4** Access tokens 15 min, refresh tokens 24 h (order-checker's values); the console
+  refreshes silently, so a day's work needs one login.
+- **P-5** Sessions keep `username` as text (routers has no users table; the env admin and
+  order-checker users share the column, told apart by `source`).
+- **P-6** The console's account menu gets "Log out everywhere" (revokes all sessions of that
+  user); changing `ADMIN_PASSWORD` is followed by it in OPERATIONS.
+
+#### T2.1 Routers sessions
+
+- **Goal:** logout and revocation take effect on the next request; no 12 h tokens in browsers.
+- **Change:** migration `0003` (additive): `sessions`, `refresh_tokens`
+  (`UNIFIED_LOGIN_SPEC.md` §8). `auth_service`: login creates a session and a token pair;
+  `POST /api/auth/refresh` (single use, rotation), `POST /api/auth/logout`,
+  `POST /api/auth/logout-all` (P-6); every admin request and the WebSocket load the live
+  session; revocation closes the session's sockets; hourly cleanup of expired rows. Console:
+  the session store keeps both tokens and uses the HTTP client's refresh hook.
+- **Tests:** a revoked session answers 401 at once; a refresh token works once; concurrent
+  refreshes give one winner; an access token is refused as a refresh token and back; the
+  WebSocket closes on logout; vitest for the refresh hook.
+- **Docs:** SYSTEM_REFERENCE auth section, API.md, OPERATIONS (log out everywhere).
+- **Accept:** SYSTEM_REFERENCE §7 checks incl. the migration gate; login, refresh and logout on
+  the mock at both widths.
+
+#### T2.2 Viewer role
+
+- Read-only console role (L2): GET routes and the WebSocket; no writes. Route roles snapshot
+  regenerated; the console hides editing controls for it.
+
+#### T2.3 Shared internal network
+
+- `compose.sister.yaml`: the external `sister-internal` network on the server container only;
+  tests like `test_compose_overrides.py` (only the backend attached, no published port).
+
+#### T2.4 Login handoff from order-checker (blocked)
+
+- `/sso` page (code from the fragment), `POST /api/auth/sso` redeeming the code with
+  order-checker's service key, `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
+  a runtime dependency (asked at this task) and order-checker's endpoints.
 
 ## 4. Archives
