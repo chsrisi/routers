@@ -67,6 +67,16 @@ export const en = {
   'routes.down': "Move down",
   'routes.remove': "Remove",
   'routes.stopsCount': { one: "{count} stop", other: "{count} stops" },
+  'enroll.title': "Connect a phone: {name}",
+  'enroll.intro': "In the Routers app, tap Scan QR and point the camera at this code.",
+  'enroll.left': "Valid for {left} · server {address}",
+  'enroll.expired': "This code has expired.",
+  'enroll.newCode': "New code",
+  'enroll.warning': "Anyone who scans this connects as {name}, and the phone using it now is disconnected.",
+  'enroll.done': "Connected: {name}",
+  'enroll.typeKey': "Type the key instead",
+  'enroll.connect': "Connect a phone",
+  'enroll.notConfigured': "The server's address for phones isn't set (PUBLIC_ADDRESS). Type the key instead, or ask the administrator.",
 } as const satisfies Record<string, Entry>
 
 export type Entry = string | { one: string; other: string }

@@ -1,8 +1,11 @@
 <script setup lang="ts">
-// Phones. A new device (or a rotated key) shows its key once: type it into the app's setup.
+// Phones. A new device opens the QR enrollment dialog (QR_ENROLLMENT_SPEC §4.3); a new key is
+// shown once, to type into the app's setup instead.
 import { NAlert, NButton, NCard, NInput, NSpace, NTag, useMessage } from 'naive-ui'
 import { onMounted, ref } from 'vue'
 import { api } from '../api'
+import EnrollDialog from '../components/EnrollDialog.vue'
+import { t } from '../i18n'
 import { ago } from '../lib/format'
 import type { Device } from '../types'
 
@@ -11,17 +14,22 @@ const devices = ref<Device[]>([])
 const name = ref('Operations phone')
 const driver = ref('')
 const shownKey = ref<{ name: string; key: string } | null>(null)
+const enrolling = ref<{ id: number; name: string } | null>(null)
 async function load() {
   devices.value = await api().get<Device[]>('/api/admin/devices')
 }
 async function create() {
   const d = await api().post<Device>('/api/admin/devices', { name: name.value, driver_name: driver.value })
-  shownKey.value = { name: d.name, key: d.key! }
   await load()
+  enrolling.value = { id: d.id, name: d.name }
 }
-async function rotate(d: Device) {
-  const r = await api().post<Device>(`/api/admin/devices/${d.id}/rotate-key`, {})
+async function rotate(id: number) {
+  const r = await api().post<Device>(`/api/admin/devices/${id}/rotate-key`, {})
   shownKey.value = { name: r.name, key: r.key! }
+}
+async function typeKey(id: number) {
+  enrolling.value = null
+  await rotate(id)
 }
 async function patch(d: Device, body: Partial<Device>) {
   await api().patch(`/api/admin/devices/${d.id}`, body)
@@ -53,9 +61,11 @@ onMounted(load)
       </NSpace>
       <div class="muted" style="margin: 4px 0">Last seen {{ ago(d.last_seen_at) }} · app {{ d.last_heartbeat?.app_version ?? '?' }}</div>
       <NSpace size="small">
-        <NButton size="tiny" @click="rotate(d)">New key</NButton>
+        <NButton size="tiny" type="primary" :disabled="!d.active" @click="enrolling = { id: d.id, name: d.name }">{{ t('enroll.connect') }}</NButton>
+        <NButton size="tiny" @click="rotate(d.id)">New key</NButton>
         <NButton size="tiny" @click="patch(d, { active: !d.active })">{{ d.active ? 'Disable' : 'Enable' }}</NButton>
       </NSpace>
     </NCard>
+    <EnrollDialog :device="enrolling" @close="enrolling = null; load()" @type-key="typeKey" />
   </div>
 </template>

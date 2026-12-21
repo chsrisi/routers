@@ -22,6 +22,8 @@ export const useLive = defineStore('live', {
     wsState: 'offline' as WsState,
     tick: Date.now(),
     trails: {} as Record<number, [number, number][]>,
+    /** The last phone that used its enrollment code (the enrollment dialog closes on it). */
+    enrolled: null as { id: number; name: string; at: number } | null,
     version: 0, // bumps on every live change, for watchers
   }),
   actions: {
@@ -92,6 +94,9 @@ export const useLive = defineStore('live', {
           d.stale = true
           this.alerts.unshift({ at: new Date().toISOString(), text: `${d.name}: no contact since ${new Date(m.last_seen_at as string).toLocaleTimeString()}`, severity: 'warn' })
         }
+      } else if (type === 'device_enrolled') {
+        const d = m.device as { id: number; name: string }
+        this.enrolled = { id: d.id, name: d.name, at: Date.now() }
       } else if (type === 'shift') {
         const s = m.shift as Shift
         const d = this.devices.find((x) => x.id === s.device_id)

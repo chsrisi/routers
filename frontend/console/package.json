@@ -13,6 +13,7 @@
     "check:api": "openapi-typescript ../../backend/openapi/admin.json -o /tmp/rt-admin-schema.d.ts && diff -q /tmp/rt-admin-schema.d.ts src/api/schema.d.ts"
   },
   "dependencies": {
+    "bwip-js": "^4.11.4",
     "leaflet": "^1.9.4",
     "naive-ui": "^2.45.3",
     "pinia": "^4.1.1",

@@ -28,7 +28,7 @@
 | T2.3 | Shared internal network `compose.sister.yaml` | open |
 | T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 24 (its delta round, then `oc-internal` with the `/internal/` endpoints and service keys) |
 | T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |
-| T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | open |
+| T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | built; check at both widths on the mock still to do (mock off at the maintainer's word) |
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | open |
 | T3.4 | Phone setup: Scan QR / code / key, enroll call, "Connect again" | open |
 | T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | blocked: order-checker #99 merge; the maintainer's OK to install on the phone |

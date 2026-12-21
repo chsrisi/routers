@@ -124,7 +124,9 @@ high flags), Shifts (list) → shift page (replay slider, stops, route, place vi
 events, flag review, give a route, end), Flags (by status), Places (click the map), Routes
 (the fallback editor until order-checker builds routes: map clicks or known places, drag a pin,
 reorder, radius; each leg's distance and time; "Use today" gives the route to every open shift),
-Devices (key shown once, rotate, disable). Times are shown in
+Devices (Connect a phone: the enrollment dialog with a QR, the code `ABCD-1234`, a countdown and
+"Connected" on `device_enrolled`; Add opens it for the new phone; New key shown once as the
+fallback; disable). Times are shown in
 OPS_TZ (`/api/meta`).
 
 ## 7. Checks (definition of done)
