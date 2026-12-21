@@ -29,10 +29,10 @@
 | T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | built (httpx accepted, delta round 5); waits for the maintainer's review and the combined acceptance with order-checker's step 24 on the server |
 | T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |
 | T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | built; check at both widths on the mock still to do (mock off at the maintainer's word) |
-| T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e), waits for the maintainer's review and the T3.5 re-check |
+| T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e; re-checked against the merge 38da8b7, no Android change since), waits for the maintainer's review |
 | T3.4 | Phone setup: Scan QR / code / key, enroll call, "Connect again" | built, checked on the AVD at the phone's size; waits for the maintainer's review |
 | T3.6 | The phone through the public tunnel: Access service token from enroll and `/today`, `CF-Access-*` headers, Access applications by path (E7) | built, waits for the maintainer's review and the tunnel values |
-| T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | blocked: order-checker #99 merge; the maintainer's OK to install on the phone |
+| T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | re-check done (2026-12-21: #99 merged as 38da8b7, none of its Android files changed after 387d44e); acceptance on the real phone waits for the maintainer's OK to install |
 
 ## 3. Open tasks
 
@@ -190,10 +190,16 @@ Planning defaults (the maintainer can veto):
   Access applications by path (OPERATIONS "Domain access"). Tests: the token on enroll and
   today, never in the QR; the app's update rules (keep, clear, set) and headers.
 
-#### T3.5 Re-check and acceptance (blocked)
+#### T3.5 Re-check and acceptance
 
 - Diff the copied camera files (taken from `feat/camera-scan` at `387d44e`) against order-checker
   `dev` after #99 merges and take its fixes;
   scan on the real phone (maintainer's OK to install); close out the docs.
+- **Re-check (2026-12-21):** #99 merged as `38da8b7`; its 17 commits after `387d44e` touch no
+  Android file (step 24, label QR size, docs), so routers' copy is current. Order-checker's
+  1920×1080 analysis and 2× zoom are for small printed labels; routers scans a QR on a screen,
+  so it keeps 1280×720 and no zoom unless the itel struggles.
+- **Still to do:** on the itel (adb serial `178353767D057915`, only with the maintainer's OK):
+  scan the console's QR at arm's length, type a code, Connect again; then close out the docs.
 
 ## 4. Archives
