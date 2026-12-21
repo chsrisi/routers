@@ -10,6 +10,7 @@ from src.models.api import (
     HeartbeatIn,
     IngestIn,
     LoginIn,
+    RefreshIn,
     PlaceIn,
     PointIn,
     RouteIn,
@@ -30,6 +31,7 @@ from src.models.common import (
     SHIFT_STARTED_BY,
 )
 from src.models.orm import (
+    AuthSession,
     Base,
     Device,
     DeviceEvent,
@@ -38,6 +40,7 @@ from src.models.orm import (
     Photo,
     Place,
     Point,
+    RefreshToken,
     Route,
     RouteStop,
     Shift,
@@ -45,6 +48,8 @@ from src.models.orm import (
 )
 
 __all__ = [
+    "AuthSession",
+    "RefreshToken",
     "FLAG_STATUSES",
     "FLAG_STATUS_PATTERN",
     "MAX_PHOTO_BYTES",
@@ -65,6 +70,7 @@ __all__ = [
     "HeartbeatIn",
     "IngestIn",
     "LoginIn",
+    "RefreshIn",
     "Photo",
     "Place",
     "PlaceIn",

@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from src.exceptions import CodedHTTPException
 from src.models import Device
 from src.services import auth_service
+from src.services.auth_service import Principal
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -16,8 +17,8 @@ bearer = HTTPBearer(auto_error=False)
 def require_admin(
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     token: Annotated[str | None, Query()] = None,
-) -> str:
-    """Bearer header, or ?token= for <img> tags and the WebSocket."""
+) -> Principal:
+    """Bearer header, or ?token= for <img> tags. The session must still be live."""
     raw = creds.credentials if creds else token
     if not raw:
         raise CodedHTTPException(401, "missing token", "missing_token")
@@ -30,5 +31,5 @@ def require_device(
     return auth_service.device_for_key(creds.credentials if creds else "")
 
 
-AdminUser = Annotated[str, Depends(require_admin)]
+AdminUser = Annotated[Principal, Depends(require_admin)]
 CurrentDevice = Annotated[Device, Depends(require_device)]

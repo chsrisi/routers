@@ -6,7 +6,7 @@ Current behaviour. The code wins when this and the code disagree.
 
 ```text
 frontend/android  Kotlin + Compose, the operations phone   ─┐  /api/device/*  (device key)
-frontend/console  Vue 3 + Naive UI + Leaflet               ─┤  /api/admin/*, /api/auth/login, WS /api/admin/ws (admin token)
+frontend/console  Vue 3 + Naive UI + Leaflet               ─┤  /api/admin/*, /api/auth/*, WS /api/admin/ws (session token)
 frontend/web      nginx image: serves the console, proxies /api
 backend           FastAPI + SQLAlchemy + Alembic           ─┴─ PostgreSQL 17 + PostGIS
 ```
@@ -40,7 +40,16 @@ routes (`source` `local` | `oc`, `external_id`; routes from order-checker are re
 `route_read_only`) → route_stops (ordered checkpoints, position copied, `external_id`) · shifts (day, started/ended by,
 route, odometer and fuel readings, gps_km, summary) · points (geom, accuracy, speed, mock) ·
 heartbeats · device_events · photos (files under PHOTO_DIR) · flags (unique per shift + key,
-review status and note).
+review status and note) · sessions (console logins: user, role, `source` `local` | `oc`, expiry,
+revoked) → refresh_tokens (one unused refresh token per session).
+
+**Console sessions** (`services/auth_service.py`, UNIFIED_LOGIN_SPEC §8, as order-checker's):
+login creates a session row and a token pair (HS256, `iss` routers): a 15 min access token
+(`sub`, `sid`, `role`, `type` access) and a 24 h refresh token (`type` refresh, `jti`). Every
+console request, photo link and WebSocket loads the live session in one statement, so logout
+answers 401 on the next request and closes the session's sockets (close code 4401). A refresh
+token works once (deleted and read in one statement) and rotates; the session's expiry moves
+with it. The scheduler removes expired sessions every minute. Device keys are separate.
 
 Every phone item carries a `client_id` UUID: a resent batch is ignored.
 
@@ -99,7 +108,8 @@ GPS km: fixes with accuracy ≤ 60 m, not mock, without jumps over 160 km/h.
 ## 6. Console
 
 `AppShell` (red brand; top bar on a desktop, menu drawer on a phone; account menu: theme light/dark/system,
-size, language English/Indonesian, log out). Pages from `nav.ts`:
+size, language English/Indonesian, log out, log out everywhere). A 401 refreshes the token once
+(one refresh for parallel requests); a refused refresh logs out. Pages from `nav.ts`:
 Live (map, van, trail, route, places, phone health, open flags, feed, desktop notifications for
 high flags), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
 events, flag review, give a route, end), Flags (by status), Places (click the map), Routes

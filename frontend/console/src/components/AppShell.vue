@@ -32,13 +32,15 @@ const menu = computed(() => [
   { type: 'group', label: t('shell.language'), key: 'lang', children: languages.map((l) => ({ key: `lang:${l.key}`, label: `${lang.value === l.key ? '✓ ' : ''}${l.label}` })) },
   { type: 'divider', key: 'd' },
   { key: 'logout', label: t('shell.logout') },
+  { key: 'logout-all', label: t('shell.logoutAll') },
 ])
 function onMenu(key: string) {
   const [kind, value] = key.split(':')
   if (kind === 'theme') setMode(value as ThemeMode)
   else if (kind === 'size') setSize(Number(value) as SizeMode)
   else if (kind === 'lang') setLanguage(value === 'id' ? 'id' : 'en')
-  else if (kind === 'logout') session.logout()
+  else if (kind === 'logout') void session.logout()
+  else if (kind === 'logout-all') void session.logoutEverywhere()
 }
 </script>
 

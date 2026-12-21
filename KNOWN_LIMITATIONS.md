@@ -32,8 +32,9 @@
    buffered, app_not_running / phone_off if the heartbeats have a gap).
 7. **The seed script's data arrives all at once** (`scripts.seed_dev`), so its shift also shows a
    long "offline" info flag. Real phones upload every 20 s.
-8. **One admin account** from the environment (ADMIN_USERNAME / ADMIN_PASSWORD), 12-hour tokens,
-   no refresh: a 401 logs the console out.
+8. **One admin account** from the environment (ADMIN_USERNAME / ADMIN_PASSWORD) until the
+   order-checker login handoff (plan T2.4). Changing ADMIN_PASSWORD doesn't end live sessions:
+   use "Log out everywhere" afterwards (docs/OPERATIONS.md).
 9. **HTTP allowed** from the app to any host (PoC network security config); restrict once the
    server address is fixed (Q12).
 10. **The phone API (`/api/device/*`) only grows.** Old APKs stay in the field:

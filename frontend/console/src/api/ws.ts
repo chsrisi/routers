@@ -26,6 +26,8 @@ export interface WsDeps {
   token(): string | null
   open(url: string): WebSocket
   url(token: string): string
+  /** On a close for an ended session (4401): a new token, or false when the session is over. */
+  refresh?(): Promise<boolean>
   onMessage(message: LiveMessage): void
   onState(state: WsState): void
   schedule?(fn: () => void, ms: number): unknown
@@ -33,6 +35,8 @@ export interface WsDeps {
 }
 
 export const PING_MS = 30_000
+/** The server's close code for an expired or ended session (backend connection_manager.py). */
+export const SESSION_ENDED = 4401
 
 export class WsClient {
   private socket: WebSocket | null = null
@@ -80,9 +84,13 @@ export class WsClient {
       const message = typeof event.data === 'string' ? parseMessage(event.data) : null
       if (message) this.deps.onMessage(message)
     }
-    socket.onclose = () => {
+    socket.onclose = (event: CloseEvent) => {
       if (this.socket !== socket) return
       this.socket = null
+      if (event?.code === SESSION_ENDED && this.deps.refresh) {
+        void this.deps.refresh().then((ok) => (ok ? this.connect() : this.stop()))
+        return
+      }
       this.retry()
     }
   }

@@ -13,6 +13,10 @@ class LoginIn(BaseModel):
     password: str
 
 
+class RefreshIn(BaseModel):
+    refresh_token: str = Field(max_length=2000)
+
+
 class PointIn(BaseModel):
     client_id: str
     t: AwareDatetime

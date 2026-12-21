@@ -1,5 +1,6 @@
 """Once a minute: close shifts past the end of operations, re-run the detectors on open shifts
-(an ongoing stop keeps growing without new data) and tell consoles about silent phones."""
+(an ongoing stop keeps growing without new data), tell consoles about silent phones, and remove
+expired console sessions."""
 
 import asyncio
 import logging
@@ -8,6 +9,7 @@ from datetime import timedelta
 from src.services import processing
 from src.services.managers import conn_mgr
 from src.services.queries import devices as device_queries
+from src.services.queries import sessions as session_queries
 from src.services.queries import shifts as shift_queries
 from src.timezone import ops_end_on, utcnow
 
@@ -38,6 +40,7 @@ def tick() -> list[dict]:
                     "last_seen_at": d["last_seen_at"],
                 }
             )
+    session_queries.delete_expired(now)
     return messages
 
 

@@ -17,6 +17,7 @@ export const en = {
   'shell.live': 'live',
   'shell.offline': 'offline',
   'shell.logout': 'Log out',
+  'shell.logoutAll': 'Log out everywhere',
   'shell.menu': 'Menu',
   'shell.theme': 'Theme',
   'shell.size': 'Size',

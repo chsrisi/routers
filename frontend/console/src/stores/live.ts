@@ -38,6 +38,7 @@ export const useLive = defineStore('live', {
         token: () => session.token,
         open: (url) => new WebSocket(url),
         url: (t) => wsUrl(location, t),
+        refresh: () => session.refresh(),
         onMessage: (m) => this.onMessage(m),
         onState: (state) => {
           this.wsState = state

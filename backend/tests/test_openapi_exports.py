@@ -18,7 +18,7 @@ from typing import Any
 EXPORT_DIR = Path(__file__).resolve().parent.parent / "openapi"
 
 # Paths the console calls besides everything under /api/admin.
-ADMIN_EXTRA_PATHS = {"/api/auth/login", "/api/meta"}
+ADMIN_EXTRA_PATHS = {"/api/meta"}
 
 
 def _is_device(path: str) -> bool:
@@ -26,7 +26,9 @@ def _is_device(path: str) -> bool:
 
 
 def _is_admin(path: str) -> bool:
-    return path.startswith("/api/admin/") or path in ADMIN_EXTRA_PATHS
+    return (
+        path.startswith("/api/admin/") or path.startswith("/api/auth/") or path in ADMIN_EXTRA_PATHS
+    )
 
 
 SURFACES = {"device.json": _is_device, "admin.json": _is_admin}

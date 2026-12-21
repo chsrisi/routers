@@ -25,6 +25,13 @@ override is `backend/compose.tunnel.yaml`; its header is the reference:
   E7).
 - Checked by `backend/tests/test_compose_overrides.py`.
 
+## Console sessions
+
+Console logins are server-side sessions (15 min access tokens, 24 h refresh tokens; see
+SYSTEM_REFERENCE §2). **After changing `ADMIN_PASSWORD`**, open the console and choose
+**Log out everywhere** in the account menu: changing the password does not end sessions that are
+already open. Changing `SECRET_KEY` also ends every session (all tokens stop verifying).
+
 ## Logging
 
 ## Backups

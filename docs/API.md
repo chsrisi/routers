@@ -6,6 +6,14 @@
 
 ## Authentication
 
+- **Console:** `POST /api/auth/login` `{username, password}` → `{access_token, refresh_token,
+  token_type, username}`. Send `Authorization: Bearer <access_token>` (15 min); photo links
+  and the WebSocket take `?token=`. `POST /api/auth/refresh` `{refresh_token}` → a new pair (the
+  old refresh token is spent). `POST /api/auth/logout` ends this session;
+  `POST /api/auth/logout-all` ends every session of the user (`{ended: n}`). The WebSocket closes
+  with code 4401 when its session ends.
+- **Phone:** `Authorization: Bearer rt_<id>.<secret>` (device key).
+
 ## HTTP endpoints
 
 ## Phone API (`/api/device/*`, additive only)
@@ -25,7 +33,8 @@ reused for another meaning (`backend/src/exceptions.py`).
 | Code | Status | When |
 | --- | --- | --- |
 | `missing_token` | 401 | No admin token |
-| `invalid_token` | 401 | Admin token invalid or expired |
+| `invalid_token` | 401 | Access token invalid or expired, or its session ended (logout, revoked, expired) |
+| `invalid_refresh_token` | 401 | Refresh token invalid, expired, already used, or its session ended |
 | `not_admin` | 403 | The token is not an admin token |
 | `wrong_credentials` | 401 | Console login with a wrong username or password |
 | `invalid_device_key` | 401 | Missing, malformed, unknown, rotated or disabled device key |

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { parseMessage, WsClient, wsUrl, type WsDeps } from './ws'
+import { parseMessage, SESSION_ENDED, WsClient, wsUrl, type WsDeps } from './ws'
 
 class FakeSocket {
   readyState = 0
   sent: string[] = []
   onopen: (() => void) | null = null
   onmessage: ((e: MessageEvent) => void) | null = null
-  onclose: (() => void) | null = null
+  onclose: ((e?: { code: number }) => void) | null = null
   send(data: string) {
     this.sent.push(data)
   }
@@ -72,5 +72,33 @@ describe('live feed', () => {
 
   it('builds the URL on the same origin', () => {
     expect(wsUrl({ protocol: 'https:', host: 'ops.example' } as Location, 'a b')).toBe('wss://ops.example/api/admin/ws?token=a%20b')
+  })
+
+  it('refreshes and reconnects when the server ends the session, without backoff', async () => {
+    let token = 'old'
+    const refresh = vi.fn(async () => {
+      token = 'new'
+      return true
+    })
+    const opened: string[] = []
+    const { d, sockets, scheduled } = deps({ token: () => token, refresh, url: (t) => (opened.push(t), t) })
+    new WsClient(d).start()
+    sockets[0]!.onclose?.({ code: SESSION_ENDED })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(scheduled).toHaveLength(0)
+    expect(opened).toEqual(['old', 'new'])
+  })
+
+  it('stops when the ended session cannot be refreshed', async () => {
+    const { d, sockets, scheduled } = deps({ refresh: async () => false })
+    new WsClient(d).start()
+    sockets[0]!.onclose?.({ code: SESSION_ENDED })
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(sockets).toHaveLength(1)
+    expect(scheduled).toHaveLength(0)
+    expect(d.onState).toHaveBeenLastCalledWith('offline')
   })
 })

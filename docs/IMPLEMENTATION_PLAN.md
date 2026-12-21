@@ -23,7 +23,7 @@
 | T1.2 | Console route editor: drag stops, legs and ETAs, assign to today's shift, both widths, i18n | built, waits for the maintainer's review (mock) |
 | T1.3 | Google Routes API provider within the free cap | open (needs a key and the maintainer's go) |
 | T1.4 | Fetch today's route from order-checker | blocked: order-checker's route endpoint (MAP_DISPLAY_SPEC §5) and chsrisi/order-checker#100 |
-| T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | open (ready to start on a go) |
+| T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | built, waits for the maintainer's review |
 | T2.2 | Read-only `viewer` role | open |
 | T2.3 | Shared internal network `compose.sister.yaml` | open |
 | T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 24 (its delta round, then `oc-internal` with the `/internal/` endpoints and service keys) |

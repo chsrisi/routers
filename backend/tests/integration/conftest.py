@@ -15,7 +15,8 @@ from sqlalchemy.engine import make_url
 
 SAFE_HOSTS = {"localhost", "127.0.0.1", "postgres", "test-postgres", "db"}
 TABLES = (
-    "flags, photos, device_events, heartbeats, points, shifts, route_stops, routes, places, devices"
+    "flags, photos, device_events, heartbeats, points, shifts, route_stops, routes, places, devices,"
+    " refresh_tokens, sessions"
 )
 
 
