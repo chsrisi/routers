@@ -10,6 +10,7 @@ This directory is the maintained technical reference for the project (layout as 
 | [Decision delta](ROUTERS_DELTA.md) | Maintainer / agents | The maintainer's decisions on the spec, by round (wins over the spec) |
 | [Map display spec](MAP_DISPLAY_SPEC.md) | Order-checker / agents | Starter for order-checker's route builder: the map, routing (Google within the free cap, fallback), the route contract routers fetches |
 | [QR enrollment spec](QR_ENROLLMENT_SPEC.md) | Maintainer / agents | Open: connecting a phone by scanning a QR (questions E1–E8) |
+| [Unified login spec](UNIFIED_LOGIN_SPEC.md) | Maintainer / agents | Proposal: routers' answer to order-checker #100 (questions L1–L6) |
 | [Code rules](CODE_RULES.md) | Contributors | Where code goes (backend layers, shared frontend components), style |
 | [Architecture](ARCHITECTURE.md) | Engineers | *Scaffold.* Components, boundaries, runtime flows |
 | [API](API.md) | API/UI developers | *Scaffold.* Authentication, endpoints, WebSocket, error codes |

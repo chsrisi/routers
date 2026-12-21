@@ -36,9 +36,9 @@ Decided questions are in `docs/ROUTERS_DELTA.md` round 1 (2026-12-20): Q1, Q4, Q
 | Q5 | Company phone as a managed device (kiosk, no mock apps, location locked on) | Not managed; tampering is detected, not prevented |
 | Q6 | Thresholds | Spec §4 values (`backend/src/domain/detect.py` `Thresholds`) |
 | Q7 push | Alerts to the maintainer's phone | Parked (WhatsApp); console over WS + desktop notifications |
-| Q8 login | One login with order-checker | Routers' own admin login; issue chsrisi/order-checker#100 |
+| Q8 login | One login with order-checker | Routers' own admin login; issue chsrisi/order-checker#100 reviewed; routers' answer in `docs/UNIFIED_LOGIN_SPEC.md` (L1–L6), waits for the maintainer's go to post and coordinate |
 | Q8 tracker tab | Order-checker shows routers' tracking | Parked, out of scope here |
-| Q9 | Proof-of-delivery photo per checkpoint | Backend accepts `proof` photos; no button in the app yet |
+| Q9 | Proof-of-delivery photo per checkpoint | Backend accepts `proof` photos and the console shows them in a shift's Photos tab, but the app has no button, a photo isn't tied to a checkpoint, and there's no reviewed/rejected state. Parked: a verifier on the proof photo |
 | Q10 | Retention | Nothing is deleted yet |
 
 ## 3. Acceptance waits
