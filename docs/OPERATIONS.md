@@ -33,6 +33,18 @@ override is `backend/compose.tunnel.yaml`; its header is the reference:
   `10.254.254.0/29`). The server trusts `X-Forwarded-For` only from cloudflared's address.
 - Checked by `backend/tests/test_compose_overrides.py`.
 
+## Shared network with order-checker
+
+`backend/compose.sister.yaml` puts routers' `server` on the `sister-internal` network, where it
+reaches order-checker's internal container (`http://oc-internal:8001`: the login handoff and
+introspection; UNIFIED_LOGIN_SPEC §10). Create the network **once**, by hand, before either
+stack uses it (`--internal`: no route out; neither stack creates it):
+
+    docker network create --internal sister-internal
+
+Then add `-f compose.sister.yaml` as the last file. Only the server joins; no port is published.
+Every call over the network still carries a service key.
+
 ## Console sessions
 
 Console logins are server-side sessions (15 min access tokens, 24 h refresh tokens; see

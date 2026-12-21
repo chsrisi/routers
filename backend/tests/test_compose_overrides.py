@@ -133,3 +133,14 @@ def test_tunnel_subnet_does_not_overlap_order_checkers():
     """Both stacks run on one server (Q12): Docker refuses overlapping networks."""
     config = _load("compose.tunnel.yaml")["networks"]["tunnel"]["ipam"]["config"][0]
     assert not ipaddress.ip_network(_default(config["subnet"])).overlaps(ORDER_CHECKER_TUNNEL)
+
+
+def test_sister_network_is_external_and_joined_by_the_server_only():
+    """T2.3: the shared network is made by hand (internal, no route out); only the server joins,
+    it keeps its own default network, and nothing is published."""
+    sister = _load("compose.sister.yaml")
+    assert sister["networks"] == {"sister-internal": {"external": True}}
+    assert set(sister["services"]) == {"server"}
+    server = sister["services"]["server"]
+    assert set(server["networks"]) == {"default", "sister-internal"}
+    assert "ports" not in server

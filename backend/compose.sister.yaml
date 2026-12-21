@@ -1,0 +1,25 @@
+# Shared internal network with order-checker (opt-in; UNIFIED_LOGIN_SPEC §5 and §10, plan T2.3).
+# Routers' server reaches order-checker's internal container (`oc-internal:8001`: the login
+# handoff and introspection, later routes) over it. Order-checker's main server, both databases
+# and both Redis/console containers stay off it.
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml [-f compose.tunnel.yaml] -f compose.sister.yaml up -d
+#
+# The network is created ONCE by the maintainer, by hand, before either stack uses it; neither
+# stack creates it (external), and `--internal` gives it no route out:
+#
+#   docker network create --internal sister-internal
+#
+# Only `server` joins. It keeps its default network (database) and, with the tunnel override,
+# the `tunnel` network. No port is published here. The network is not a gate on its own: every
+# call over it carries a service key.
+
+services:
+  server:
+    networks:
+      default:
+      sister-internal:
+
+networks:
+  sister-internal:
+    external: true
