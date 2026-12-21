@@ -56,8 +56,10 @@ Every call over the network still carries a service key.
 3. **Check the key before restarting.** Ten refused keys a minute lock routers out of
    order-checker for 5 minutes. The server log names a refused key
    (`order-checker refused routers' service key`) and the startup line says whether
-   `oc-internal` is reachable. Routers asks at most once a minute in the background and stops at
-   the first refusal.
+   `oc-internal` is reachable. After a refusal routers makes no call to order-checker for a
+   minute (and after a 429, until its `Retry-After`), so it sends at most one refusal a minute.
+   **If routers was locked out anyway** (a 429 in the log), fixing the key doesn't lift the lock:
+   wait the 5 minutes out before testing "Open routers" again.
 4. Rotate (L5): issue a second key on order-checker, replace the file, restart routers, then
    revoke the old key there.
 

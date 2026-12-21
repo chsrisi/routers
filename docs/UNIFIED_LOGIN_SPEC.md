@@ -212,7 +212,10 @@ it ships with its step 23).** It matches the shapes above. Details for routers' 
 
 - `services/oc_client.py` (httpx, 2 s connect / 5 s timeout, no redirects). Only a clear answer
   counts: 400 on redeem is an invalid code; 401, 429, 5xx, a timeout or an odd body is
-  "unavailable". A refused key is logged as an error.
+  "unavailable". A refused key is logged as an error and pauses every call for 60 s (a 429: its
+  `Retry-After`, at most 300 s), so at most one refusal a minute reaches order-checker's lockout
+  (10 a minute per source address, 5 minutes, even for a good key; confirmed by order-checker,
+  its PR #104).
 - `POST /api/auth/sso {code}`: the code must be url-safe (16–128 characters) before order-checker
   is asked; 400 `sso_code_invalid`, 503 `sso_unavailable`, 409 `sso_not_configured`. The session
   is `source: oc`, `username` = `sub`, `oc_sid` = `sid`, `checked_at` = now; the answer adds

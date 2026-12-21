@@ -9,6 +9,8 @@ logged as an error: ten of them in a minute lock routers out of order-checker fo
 
 import functools
 import logging
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import httpx
@@ -19,6 +21,12 @@ log = logging.getLogger(__name__)
 
 TIMEOUT = httpx.Timeout(5.0, connect=2.0)
 ROLES = ("admin", "view")
+# After a refused key, no call at all for a minute: order-checker locks a source address out for
+# 5 minutes after ten refusals a minute (even for a good key afterwards), so routers sends at
+# most one refusal a minute whatever the refreshes and the recheck ask for. After a 429, wait
+# for its Retry-After (at most the 5 minute lock).
+KEY_REFUSED_PAUSE_S = 60.0
+MAX_RETRY_AFTER_S = 300.0
 
 
 class OcUnavailable(Exception):
@@ -46,7 +54,15 @@ def _text(body: dict, key: str, max_len: int) -> str:
 
 
 class OcClient:
-    def __init__(self, base_url: str, key: str, transport: httpx.BaseTransport | None = None):
+    def __init__(
+        self,
+        base_url: str,
+        key: str,
+        transport: httpx.BaseTransport | None = None,
+        clock: Callable[[], float] = time.monotonic,
+    ):
+        self._clock = clock
+        self._paused_until = 0.0
         self._http = httpx.Client(
             base_url=base_url,
             headers={"Authorization": f"Bearer {key}"},
@@ -55,7 +71,12 @@ class OcClient:
             transport=transport,
         )
 
+    def _pause(self, seconds: float) -> None:
+        self._paused_until = max(self._paused_until, self._clock() + seconds)
+
     def _post(self, path: str, body: dict) -> httpx.Response:
+        if self._clock() < self._paused_until:
+            raise OcUnavailable(f"{path}: paused after a refusal")
         try:
             answer = self._http.post(path, json=body)
         except httpx.HTTPError as exc:
@@ -66,8 +87,14 @@ class OcClient:
                 "ten refusals a minute lock routers out for 5 minutes",
                 path,
             )
+            self._pause(KEY_REFUSED_PAUSE_S)
             raise OcUnavailable(f"{path}: service key refused")
         if answer.status_code == 429:
+            try:
+                wait = float(answer.headers.get("retry-after", KEY_REFUSED_PAUSE_S))
+            except ValueError:
+                wait = KEY_REFUSED_PAUSE_S
+            self._pause(min(max(wait, 1.0), MAX_RETRY_AFTER_S))
             raise OcUnavailable(
                 f"{path}: rate limited (retry after {answer.headers.get('retry-after')})"
             )

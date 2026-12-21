@@ -80,3 +80,42 @@ def test_odd_introspect_answers_are_unavailable():
 def test_an_unknown_language_falls_back_to_english():
     found = _answering(200, {"sub": "a", "sid": "s", "lang": "fr", "routers_role": "admin"})
     assert found.redeem("c").lang == "en"
+
+
+def test_a_refused_key_pauses_every_call_for_a_minute():
+    """Order-checker locks routers out after ten refusals a minute, even for a good key later:
+    a burst of refreshes must not send more than one refusal a minute."""
+    oc = FakeOc()
+    now = [0.0]
+    client = OcClient(
+        "http://oc", "ocs_1.wrong", transport=httpx.MockTransport(oc.handle), clock=lambda: now[0]
+    )
+    for _ in range(20):
+        with pytest.raises(OcUnavailable):
+            client.introspect("s", "u")
+    assert len(oc.calls) == 1
+    now[0] = 61.0
+    with pytest.raises(OcUnavailable):
+        client.introspect("s", "u")
+    assert len(oc.calls) == 2
+
+
+def test_a_rate_limit_waits_for_retry_after():
+    calls = []
+    now = [0.0]
+
+    def handle(request):
+        calls.append(1)
+        return httpx.Response(
+            429, json={"code": "too_many_attempts"}, headers={"Retry-After": "30"}
+        )
+
+    client = OcClient("http://oc", "k", transport=httpx.MockTransport(handle), clock=lambda: now[0])
+    for _ in range(5):
+        with pytest.raises(OcUnavailable):
+            client.redeem("c" * 43)
+    assert len(calls) == 1
+    now[0] = 31.0
+    with pytest.raises(OcUnavailable):
+        client.redeem("c" * 43)
+    assert len(calls) == 2

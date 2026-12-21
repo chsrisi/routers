@@ -49,7 +49,8 @@ for the deployment; items that are still open live in `TODO.md` §1.
 - [ ] Order-checker login (T2.4): routers' service key in `.secrets/oc_service_key` (UID 65532,
       OPERATIONS "Login through order-checker"); the startup log says `oc-internal` is reachable;
       "Open routers" in order-checker's console lands logged in, and an order-checker logout ends
-      the routers session within about a minute.
+      the routers session within about a minute. After replacing a wrong key, wait 5 minutes if
+      the log showed a 429: order-checker's lockout outlasts the fix.
 
 **Backups**
 
