@@ -37,6 +37,10 @@ android {
         versionName = providers.gradleProperty("rt.versionName").get()
         // Prefilled on the setup card.
         buildConfigField("String", "DEFAULT_SERVER", "\"$releaseServer\"")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The QR decoder is native (zxing-cpp): ship only ARM for phones; debug builds add
+        // x86_64 for the emulator (as order-checker).
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -59,6 +63,7 @@ android {
         debug {
             applicationIdSuffix = ".debug" // installs beside the release app
             versionNameSuffix = "-debug"
+            ndk { abiFilters += "x86_64" }
             buildConfigField("String", "DEFAULT_SERVER", "\"$developmentServer\"")
         }
     }
@@ -75,6 +80,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Compose UI tests run on Robolectric with the unit tests and need the app's resources.
+        unitTests.isIncludeAndroidResources = true
     }
 
     lint {
@@ -94,6 +101,21 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    // Scanning the enrollment QR (QR_ENROLLMENT_SPEC §4.4).
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.zxing.cpp)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    // The empty activity Compose tests host their content in (debug manifest only, as order-checker).
+    debugImplementation(libs.compose.ui.test.manifest)
+    testImplementation(libs.robolectric)
+    // The decoder is native, so its image test runs on an emulator.
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

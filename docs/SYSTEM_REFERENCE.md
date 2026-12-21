@@ -75,6 +75,10 @@ device) and shows it as a QR `rt-enroll:1:<PUBLIC_ADDRESS>:<code>`; the phone po
 (works once), the key rotates then (the old phone keeps working until then), a `device_events`
 row `enrolled` is written and consoles get `device_enrolled`. Tries are limited per IP in
 process memory. Typing the key stays as the fallback.
+On the phone the setup card offers **Scan QR** (the camera sheet, `ui/camera/`; CAMERA is asked on
+tap; only `rt-enroll:1:` QRs are taken, others get "Not a Routers code"), **Enter the code** (with
+the server) and **Enter a key**. "Connect again…" on the connection card asks first, since the
+phone stops sending until it is connected again. The decoder (`enroll/QrDecoder.kt`) reads QR only.
 
 Packages (`frontend/android/.../routers/`): `core`, `settings`, `net`, `shift`, `tracker`,
 `photos`, `ui`, `updater` (`docs/CODE_RULES.md` §2.2). Debug builds install as

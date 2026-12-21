@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -51,8 +52,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.bakingholic.routers.BuildConfig
+import com.bakingholic.routers.R
 import com.bakingholic.routers.core.Store
 import com.bakingholic.routers.net.Api
+import com.bakingholic.routers.net.ApiException
 import com.bakingholic.routers.photos.Photos
 import com.bakingholic.routers.settings.Prefs
 import com.bakingholic.routers.shift.Alarms
@@ -115,29 +118,41 @@ internal fun App(stopSince: Long, clearStop: () -> Unit) {
 @Composable
 private fun Setup(prefs: Prefs, done: () -> Unit) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var server by remember { mutableStateOf(prefs.serverUrl) }
-    var key by remember { mutableStateOf(prefs.deviceKey) }
-    var status by remember { mutableStateOf("") }
-    Section("Connect this phone") {
-        Text("Server address and the device key from the console (Devices → Add a phone).", fontSize = 13.sp)
-        OutlinedTextField(server, { server = it }, label = { Text("Server, e.g. http://192.168.1.10:8090") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(key, { key = it }, label = { Text("Device key rt_…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Button(onClick = {
-            prefs.serverUrl = server
-            prefs.deviceKey = key
-            status = "Connecting…"
-            scope.launch {
-                val r = withContext(Dispatchers.IO) { runCatching { Api(prefs).today() } }
-                r.onSuccess {
-                    TrackerService.saveToday(ctx, it)
-                    Alarms.schedule(ctx)
-                    done()
-                }.onFailure { status = "Failed: ${it.message}" }
-            }
-        }) { Text("Connect") }
-        if (status.isNotEmpty()) Text(status, fontSize = 13.sp)
+    // Saves the connection, then checks it with /today as Connect always did.
+    suspend fun finish(server: String, key: String): ConnectError? {
+        prefs.serverUrl = server
+        prefs.deviceKey = key
+        val r = withContext(Dispatchers.IO) { runCatching { Api(prefs).today() } }
+        return r.fold(
+            onSuccess = {
+                TrackerService.saveToday(ctx, it)
+                Alarms.schedule(ctx)
+                done()
+                null
+            },
+            onFailure = { ConnectError.Failed(it.message ?: it.javaClass.simpleName) },
+        )
     }
+    SetupCard(
+        initialServer = prefs.serverUrl,
+        initialKey = prefs.deviceKey,
+        enroll = { server, code ->
+            val key = withContext(Dispatchers.IO) { runCatching { Api.enroll(server, code) } }
+            key.fold(
+                onSuccess = { finish(server, it) },
+                onFailure = { e -> enrollError(e) },
+            )
+        },
+        connectKey = { server, key -> finish(server, key) },
+    )
+}
+
+/** The enroll call's refusal as the card shows it (backend error codes, docs/API.md). */
+internal fun enrollError(e: Throwable): ConnectError = when ((e as? ApiException)?.code) {
+    404 -> ConnectError.CodeRefused
+    429 -> ConnectError.TooMany
+    403 -> ConnectError.Disabled
+    else -> ConnectError.Failed(e.message ?: e.javaClass.simpleName)
 }
 
 /** Everything tracking needs; the shift cannot be relied on until all are green. */
@@ -358,13 +373,22 @@ private fun ReasonDialog(since: Long, close: () -> Unit) {
 @Composable
 private fun SettingsCard(prefs: Prefs, reset: () -> Unit) {
     var open by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf(false) }
     TextButton(onClick = { open = !open }) { Text(if (open) "Hide connection" else "Connection…", color = Color.Gray) }
     if (open) Section("Connection") {
         Text("Server: ${prefs.serverUrl}", fontSize = 13.sp)
         Text("App ${BuildConfig.VERSION_NAME}", fontSize = 13.sp)
-        if (!prefs.shiftOpen) OutlinedButton(onClick = { prefs.deviceKey = ""; reset() }) { Text("Change server / key") }
+        if (!prefs.shiftOpen) OutlinedButton(onClick = { confirm = true }) { Text(stringResource(R.string.connect_again)) }
         else Text("End the shift to change the connection.", fontSize = 12.sp, color = Color.Gray)
     }
+    // Connecting again replaces the key this phone uses (QR_ENROLLMENT_SPEC §4.4).
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text(stringResource(R.string.connect_again_title)) },
+        text = { Text(stringResource(R.string.connect_again_text)) },
+        confirmButton = { TextButton(onClick = { confirm = false; prefs.deviceKey = ""; reset() }) { Text(stringResource(R.string.connect_again)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 

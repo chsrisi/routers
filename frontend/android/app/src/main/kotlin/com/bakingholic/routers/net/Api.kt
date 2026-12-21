@@ -63,6 +63,26 @@ class Api(private val prefs: Prefs) {
     }
 
     companion object {
+        /**
+         * Trades a one-time enrollment code for this device's key (`POST /api/device/enroll`, the
+         * only call without a key; QR_ENROLLMENT_SPEC §4.2). Returns the key. Blocking.
+         */
+        fun enroll(server: String, code: String): String {
+            val body = buildJsonObject { put("code", code) }.toString().toRequestBody("application/json".toMediaType())
+            val req = Request.Builder()
+                .url(server.trim().trimEnd('/') + "/api/device/enroll")
+                .header("X-App-Version", BuildConfig.VERSION_NAME)
+                .post(body)
+                .build()
+            client.newCall(req).execute().use { res ->
+                val text = res.body.string()
+                if (!res.isSuccessful) throw ApiException(res.code, text.take(300))
+                return Json { ignoreUnknownKeys = true }.parseToJsonElement(text).jsonObject["key"]
+                    ?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                    ?: throw ApiException(res.code, "no key in the answer")
+            }
+        }
+
         val client: OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
