@@ -26,7 +26,7 @@
 | T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | built, waits for the maintainer's review |
 | T2.2 | Read-only `viewer` role | open |
 | T2.3 | Shared internal network `compose.sister.yaml` | open |
-| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 24 (its delta round, then `oc-internal` with the `/internal/` endpoints and service keys) |
+| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | shapes final (UNIFIED_LOGIN_SPEC §10); blocked on order-checker's step 24 (after its step 23, #99) and httpx as a runtime dependency (ask) |
 | T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |
 | T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | built; check at both widths on the mock still to do (mock off at the maintainer's word) |
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e), waits for the maintainer's review and the T3.5 re-check |
@@ -132,7 +132,7 @@ Planning defaults (the maintainer can veto):
 
 - `/sso` page (code from the fragment), `POST /api/auth/sso` redeeming the code at
   order-checker's `POST /internal/auth/handoff/redeem` with routers' service key
-  (`UNIFIED_LOGIN_SPEC.md` §9, final after order-checker's delta round), `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
+  (`UNIFIED_LOGIN_SPEC.md` §10, final), `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
   a runtime dependency (asked at this task) and order-checker's endpoints.
 
 ### Step 3: QR enrollment of a phone

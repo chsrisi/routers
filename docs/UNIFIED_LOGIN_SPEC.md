@@ -166,3 +166,28 @@ For routers: the order-checker base URL setting is `http://oc-internal:8001`; ro
 `Authorization: Bearer`; redeem failures 400 `invalid_code`, a bad key 401
 `invalid_service_key`, rate limits 429; `POST /auth/handoff` also returns `url` (the configured
 routers `/sso` URL).
+
+## 10. Final shapes (order-checker's UNIFIED_LOGIN_DELTA round 1, 2026-12-21)
+
+Decided on order-checker's side; routers' T2.4 is built against these. Base URL
+`http://oc-internal:8001` (on order-checker's default network and `sister-internal` only). Service
+keys `ocs_<id>.<secret>` as `Authorization: Bearer`, issued by a CLI on order-checker and audited.
+
+| Call | Who | Answers |
+| --- | --- | --- |
+| `POST /auth/handoff` | order-checker console (bearer, `routers.view` or `routers.admin`) | 200 `{code (urlsafe, 43), expires_in: 60, url: "<ROUTERS_CONSOLE_URL>/sso"}`; 403 `routers_not_allowed`; 503 `handoff_unavailable`. The console opens `url#code=<code>` in a new tab. |
+| `POST /internal/auth/handoff/redeem` `{code}` | routers (scope `auth.handoff.redeem`) | 200 `{sub, sid, lang, routers_role: "admin" \| "view"}`; 400 `invalid_code` for any failure (unknown, used, expired, wrong audience, session or permission gone); 401 `invalid_service_key`; 429 |
+| `POST /internal/auth/introspect` `{sid, sub}` | routers (scope `auth.introspect`) | 200 `{active: true, routers_role}` or `{active: false, routers_role: null}`; 401 `invalid_service_key`; 429. Never 404 or 403 for a missing session. |
+
+- Rate limits: bad keys 10 a minute per source address, then 429 for 5 minutes (fails closed if
+  order-checker's Redis is down); redeem failures 30 a minute per key. Codes last 60 s, single
+  use.
+- **U1:** order-checker's `admin` and `dev` both get `routers.admin` (its admins edit routes in
+  routers). No order-checker user gets `view` for now; routers' `viewer` role (T2.2) still works
+  once a role carries it.
+- **U9:** order-checker builds this in its step 24, after step 23 (camera scanning, #99), in the
+  same order-checker release.
+- Reserved, not built: `GET /internal/routes?date=` and the `routes.read` scope (with
+  order-checker's routes tab; routers' T1.4).
+- Network: `docker network create --internal sister-internal`, once, by the maintainer; both
+  projects declare it `external: true`.
