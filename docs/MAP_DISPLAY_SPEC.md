@@ -82,7 +82,7 @@ leg. A few edits a day stay far below the free cap either way.
 ## 5. The route contract routers fetches (proposed; order-checker owns it)
 
 ```http
-GET /api/routes?date=2026-12-21          (service account, read-only)
+GET /internal/routes?date=2026-12-21     (service key, read-only; path as proposed in UNIFIED_LOGIN_SPEC §9)
 ```
 
 ```json

@@ -118,3 +118,39 @@ Routers copies the session part and keeps HS256:
   (`checked_at`); a negative answer revokes the routers session.
 - No RS256: nobody else verifies routers' tokens, and the session check makes the signature
   only a tamper seal.
+
+## 9. Order-checker's proposed shapes (2026-12-21, pending order-checker's own delta round)
+
+The order-checker session answered with five changes, checked against its `origin/dev`. They
+refine §3–§5 without changing routers' decisions. They are **proposed, not final** until
+order-checker's maintainer round (its plan step 23); routers builds T2.4 against the final ones.
+
+1. **Service-key endpoints under `/internal/`**, which order-checker's nginx never proxies (it
+   proxies `^/(auth|admin|outbound|items|shopee|meta|v2)`, and that is what its tunnel exposes):
+   `POST /internal/auth/handoff/redeem`, `POST /internal/auth/introspect`,
+   `GET /internal/routes?date=` (replaces `MAP_DISPLAY_SPEC.md`'s `/api/routes`; order-checker
+   has no `/api` prefix). `POST /auth/handoff` stays a console route (the user's bearer token).
+   The service key is still the real gate: order-checker's port 8000 is published on the LAN.
+2. **Service keys are not users:** a separate `auth.service_keys` table (name, SHA-256 of a
+   high-entropy key, audience, scopes, revoked_at), scopes checked per endpoint, no
+   `auth.users` row. This replaces "a new fixed role without `CONSOLE`" (§4). Scope names as in
+   §4.
+3. **Answer fields:** redeem answers `{sub, sid, lang, routers_role}` (no display name exists;
+   routers shows `sub`). Introspect takes `{sid, sub}` and answers
+   `{active, routers_role: "admin" | "view" | null}`; a missing session, a removed user or a
+   lost permission are all `active: false`.
+4. **Redeem rules:** the code is kept in order-checker's Redis and taken with GETDEL (single use,
+   60 s); redeem rechecks the live session and the permission; the code's audience must match the
+   key's; failures are rate-limited. `POST /auth/handoff` answers 403 without a routers
+   permission, and 503 when Redis is down (routers' own login applies then).
+5. **Permissions:** `routers.admin` and `routers.view` are new order-checker permissions; which
+   order-checker roles get them is order-checker's maintainer decision. No order-checker role is
+   read-only today, so routers' `viewer` may have no order-checker user at first.
+
+**Network:** `sister-internal` is created once by hand with
+`docker network create --internal sister-internal` (no outbound route), listed in both deploy
+runbooks, and declared `external: true` in each stack's `compose.sister.yaml`, so neither stack
+creates it. Only the `server` container joins it on each side.
+
+**Version:** additive on order-checker (2.1.0 or 2.2.0, the maintainer's call); its operator
+contract v2 is untouched.

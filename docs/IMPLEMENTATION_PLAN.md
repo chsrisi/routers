@@ -26,7 +26,7 @@
 | T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | open (ready to start on a go) |
 | T2.2 | Read-only `viewer` role | open |
 | T2.3 | Shared internal network `compose.sister.yaml` | open |
-| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker's handoff, redeem and introspect endpoints and its service-key role |
+| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 23 (its delta round, then the `/internal/` endpoints and service keys) |
 
 ## 3. Open tasks
 
@@ -118,13 +118,16 @@ Planning defaults (the maintainer can veto):
 
 #### T2.3 Shared internal network
 
-- `compose.sister.yaml`: the external `sister-internal` network on the server container only;
-  tests like `test_compose_overrides.py` (only the backend attached, no published port).
+- `compose.sister.yaml`: the `sister-internal` network declared `external: true` (created once by
+  hand with `docker network create --internal sister-internal`, a step in DEPLOY_RUNBOOK) on the
+  server container only; tests like `test_compose_overrides.py` (external, only `server`
+  attached, no published port).
 
 #### T2.4 Login handoff from order-checker (blocked)
 
-- `/sso` page (code from the fragment), `POST /api/auth/sso` redeeming the code with
-  order-checker's service key, `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
+- `/sso` page (code from the fragment), `POST /api/auth/sso` redeeming the code at
+  order-checker's `POST /internal/auth/handoff/redeem` with routers' service key
+  (`UNIFIED_LOGIN_SPEC.md` §9, final after order-checker's delta round), `oc` sessions, the introspection recheck (60 s). Needs `httpx` as
   a runtime dependency (asked at this task) and order-checker's endpoints.
 
 ## 4. Archives
