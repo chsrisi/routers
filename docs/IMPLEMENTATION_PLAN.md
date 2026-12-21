@@ -1,7 +1,7 @@
 # Implementation plan
 
 > Scaffold (v0.2.0), as order-checker's `docs/IMPLEMENTATION_PLAN.md`: only open tasks live here.
-> Next step 4, next default P-9 (CLAUDE.md "Planning flow").
+> Next step 5, next default P-11 (CLAUDE.md "Planning flow").
 
 ## 1. How this plan works
 
@@ -32,6 +32,9 @@
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e; re-checked against the merge 38da8b7, no Android change since), waits for the maintainer's review |
 | T3.4 | Phone setup: Scan QR / code / key, enroll call, "Connect again" | built, checked on the AVD at the phone's size; waits for the maintainer's review |
 | T3.6 | The phone through the public tunnel: Access service token from enroll and `/today`, `CF-Access-*` headers, Access applications by path (E7) | built, waits for the maintainer's review and the tunnel values |
+| T4.1 | Update server: releases service, `/api/device/app/latest` and `/apk/{code}`, publish script, volume, LAN-only (P-9) | in progress |
+| T4.2 | App updater (order-checker's `updater/`), shift rule, card and blocking screen, worker | open |
+| T4.3 | Release signing key (maintainer), docs, the one cable install | open (the maintainer generates the key) |
 | T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | re-check done (2026-12-21: #99 merged as 38da8b7, none of its Android files changed after 387d44e); acceptance on the real phone waits for the maintainer's OK to install |
 
 ## 3. Open tasks
@@ -201,5 +204,42 @@ Planning defaults (the maintainer can veto):
   so it keeps 1280×720 and no zoom unless the itel struggles.
 - **Still to do:** on the itel (adb serial `178353767D057915`, only with the maintainer's OK):
   scan the console's QR at arm's length, type a code, Connect again; then close out the docs.
+
+### Step 4: over-the-air app updates (before v0.2.0)
+
+Refs: `OTA_UPDATES_SPEC.md`, `ROUTERS_DELTA.md` round 6 (O1–O7).
+
+Planning defaults (the maintainer can veto):
+
+- **P-9** Updates are LAN-only: `/api/device/app/*` is refused through the tunnel by a fourth
+  Access application (Block) and by nginx (denied from cloudflared's fixed address). The app
+  checks `updates_address` from `/today` (`APP_UPDATE_ADDRESS`, the server's LAN address), or
+  its own server address when none is given; off the LAN the check fails quietly.
+- **P-10** The releases live in a `routers_releases` volume at `/app/data/releases/app`
+  (`APP_RELEASES_DIR`); the publish script runs in the server container on an APK copied in.
+
+#### T4.1 Update server
+
+- **Change:** `services/app_releases.py` (`latest.json`, mtime cache), routes
+  `GET /api/device/app/latest` (404 when none) and `GET /api/device/app/apk/{version_code}` (no
+  key), `updates_address` in `/today`, `scripts/publish_client_release.py` (dry run, rising
+  versionCode, atomic `latest.json`), the volume, nginx deny, settings.
+- **Tests:** publish validation and atomicity, cache, 404, download, nginx deny, contract grows
+  additively, route roles (`public`).
+- **Docs:** API.md, OPERATIONS "Publishing an app release", compose header (fourth Access app).
+
+#### T4.2 App updater
+
+- **Change:** `updater/` from order-checker (checker, policy, verifier, manager, installer,
+  worker), the shift rule (O5), a card on the main screen, a blocking screen, "Check for
+  updates" in the menu, `REQUEST_INSTALL_PACKAGES`, en/id strings.
+- **Tests:** policy, verifier, manager (fake checker/installer), shift rule; Robolectric views;
+  on the AVD at the itel's size: an update from a mock server signed with a test key.
+
+#### T4.3 Release key and the first install
+
+- The maintainer generates the key (commands in RELEASE.md §5), `keystore.properties` locally;
+  fingerprint in RELEASE.md; DEPLOY_RUNBOOK v0.2.0: uninstall the debug build once, install the
+  signed 0.2.0 by cable, then publish it so later builds update over the air.
 
 ## 4. Archives
