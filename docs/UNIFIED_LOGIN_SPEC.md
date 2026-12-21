@@ -123,7 +123,7 @@ Routers copies the session part and keeps HS256:
 
 The order-checker session answered with five changes, checked against its `origin/dev`. They
 refine §3–§5 without changing routers' decisions. They are **proposed, not final** until
-order-checker's maintainer round (its plan step 23); routers builds T2.4 against the final ones.
+order-checker's maintainer round (its plan step 24); routers builds T2.4 against the final ones.
 
 1. **Service-key endpoints under `/internal/`**, which order-checker's nginx never proxies (it
    proxies `^/(auth|admin|outbound|items|shopee|meta|v2)`, and that is what its tunnel exposes):
@@ -154,3 +154,15 @@ creates it. Only the `server` container joins it on each side.
 
 **Version:** additive on order-checker (2.1.0 or 2.2.0, the maintainer's call); its operator
 contract v2 is untouched.
+
+**Update (2026-12-21, still proposed; order-checker's spec U2, its plan step 24):** the
+`/internal/*` routes move to a separate `oc-internal` container (same image, only those routes,
+no background tasks), on order-checker's default network and `sister-internal`, never on the
+tunnel, with no published port. Order-checker's main `server` does not join `sister-internal`,
+so routers cannot reach order-checker's main API. Reason: order-checker's `api.<domain>` tunnel
+hostname sends every path straight to `server:8000`, so a path prefix alone isn't a gate.
+For routers: the order-checker base URL setting is `http://oc-internal:8001`; routers'
+`compose.sister.yaml` is unchanged. Also proposed: service keys `ocs_<id>.<secret>` as
+`Authorization: Bearer`; redeem failures 400 `invalid_code`, a bad key 401
+`invalid_service_key`, rate limits 429; `POST /auth/handoff` also returns `url` (the configured
+routers `/sso` URL).

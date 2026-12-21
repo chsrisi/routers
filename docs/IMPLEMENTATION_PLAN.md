@@ -26,7 +26,7 @@
 | T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | open (ready to start on a go) |
 | T2.2 | Read-only `viewer` role | open |
 | T2.3 | Shared internal network `compose.sister.yaml` | open |
-| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 23 (its delta round, then the `/internal/` endpoints and service keys) |
+| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | blocked: order-checker plan step 24 (its delta round, then `oc-internal` with the `/internal/` endpoints and service keys) |
 
 ## 3. Open tasks
 
