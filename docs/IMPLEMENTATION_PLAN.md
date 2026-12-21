@@ -26,7 +26,7 @@
 | T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | built, waits for the maintainer's review |
 | T2.2 | Read-only `viewer` role | built, waits for the maintainer's review |
 | T2.3 | Shared internal network `compose.sister.yaml` | built, waits for the maintainer's review |
-| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | shapes final (UNIFIED_LOGIN_SPEC §10); blocked on order-checker's step 24 (built in parallel with its step 23, one release) and httpx as a runtime dependency (ask) |
+| T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | ready to build: order-checker's side is built (feat/unified-login, unreleased); needs the maintainer's OK for httpx as a runtime dependency |
 | T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |
 | T3.2 | Console enrollment dialog (QR, code, countdown) on Devices | built; check at both widths on the mock still to do (mock off at the maintainer's word) |
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e), waits for the maintainer's review and the T3.5 re-check |

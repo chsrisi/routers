@@ -192,3 +192,18 @@ keys `ocs_<id>.<secret>` as `Authorization: Bearer`, issued by a CLI on order-ch
   order-checker's routes tab; routers' T1.4).
 - Network: `docker network create --internal sister-internal`, once, by the maintainer; both
   projects declare it `external: true`.
+
+**Built on order-checker's side (2026-12-21, branch `feat/unified-login`, not merged or released;
+it ships with its step 23).** It matches the shapes above. Details for routers' T2.4:
+
+- `lang` is always `id` or `en` (never null).
+- Introspect also answers `active: false` once order-checker's session has expired, not only
+  when it was revoked.
+- `503 service_auth_unavailable` when order-checker can't check keys. Routers treats it like
+  order-checker being down: live sessions run to their TTL, then the local login.
+- `429` carries `Retry-After`. Ten bad-key attempts in a minute lock the source address out for
+  5 minutes, so a wrong key in routers' `.secrets/` locks routers out until it clears; check the
+  key before restarting into a loop.
+- `GET /healthz` on `oc-internal:8001` answers `{"status": "ok"}` (for routers' readiness log).
+- Acceptance on the server, after the combined release, together with routers' T2.4 (order-checker
+  T24.6).
