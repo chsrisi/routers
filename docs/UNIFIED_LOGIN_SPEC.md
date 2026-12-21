@@ -185,8 +185,9 @@ keys `ocs_<id>.<secret>` as `Authorization: Bearer`, issued by a CLI on order-ch
 - **U1:** order-checker's `admin` and `dev` both get `routers.admin` (its admins edit routes in
   routers). No order-checker user gets `view` for now; routers' `viewer` role (T2.2) still works
   once a role carries it.
-- **U9:** order-checker builds this in its step 24, after step 23 (camera scanning, #99), in the
-  same order-checker release.
+- **U9:** order-checker builds this in its step 24, in the same order-checker release as step 23
+  (camera scanning, #99). Its delta round 2 (2026-12-21) builds step 24 in parallel with step 23
+  (plan T24.1–T24.6 in order-checker PR #103); no shape changed.
 - Reserved, not built: `GET /internal/routes?date=` and the `routes.read` scope (with
   order-checker's routes tab; routers' T1.4).
 - Network: `docker network create --internal sister-internal`, once, by the maintainer; both
