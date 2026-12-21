@@ -2,8 +2,8 @@
 
 What a release goes through, from `dev` to production (as order-checker's `docs/RELEASE.md`).
 Branch model: feature branches → `dev`; a release branch `release/vX.Y.Z` off `dev` → PR to
-`dev`; then a separate `dev` → `master` PR, tagged `vX.Y.Z`. The release branch is never opened
-against `master`. How the deploy itself runs is [DEPLOY_RUNBOOK.md](DEPLOY_RUNBOOK.md).
+`dev`; then a separate `dev` → `main` PR, tagged `vX.Y.Z`. The release branch is never opened
+against `main`. How the deploy itself runs is [DEPLOY_RUNBOOK.md](DEPLOY_RUNBOOK.md).
 
 A release is the **backend and the console** (the console's image ships with the backend). The
 **Android app** is installed on the company phone on its own schedule (§5); it keeps working
@@ -25,9 +25,9 @@ across backend releases as long as the phone API only grows (KNOWN_LIMITATIONS #
 - [ ] Release notes: what operators or admins notice (relogin, new console pages, an app to
       install).
 - [ ] Docs up to date: API.md, OPERATIONS.md, KNOWN_LIMITATIONS.md, SYSTEM_REFERENCE.md.
-- [ ] The release branch merged into `dev` by its own PR (never straight to `master`).
+- [ ] The release branch merged into `dev` by its own PR (never straight to `main`).
 
-## 2. Release PR (`dev` → `master`)
+## 2. Release PR (`dev` → `main`)
 
 - [ ] CI green: `ci-ok` (versions, backend with contracts and PostGIS, migration gate, android,
       console, workflow lint, security scans).
@@ -37,11 +37,11 @@ across backend releases as long as the phone API only grows (KNOWN_LIMITATIONS #
 
 ## 3. Tag (maintainer, after the merge)
 
-Only the merge commit of the `dev` → `master` release PR gets a tag, named after the backend
-version on `master`.
+Only the merge commit of the `dev` → `main` release PR gets a tag, named after the backend
+version on `main`.
 
 ```bash
-git checkout master && git pull
+git checkout main && git pull
 grep '^version' backend/pyproject.toml          # version = "X.Y.Z"
 git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
 ```

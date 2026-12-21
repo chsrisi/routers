@@ -2,23 +2,23 @@
 # Required checks and branch protection are repository settings (maintainer task): `ci-ok` is
 # meant to be the only required check.
 #
-# Pull requests run only the jobs whose files changed (`changes`); pushes to dev/master and
+# Pull requests run only the jobs whose files changed (`changes`); pushes to dev/main and
 # manual runs run everything. Every third-party action is pinned to a commit SHA, with its
 # version in the trailing comment.
 name: ci
 
 on:
   pull_request:
-    branches: [dev, master]
+    branches: [dev, main]
     # `labeled` so that adding `run-integration` starts the integration job.
     types: [opened, synchronize, reopened, labeled]
   push:
-    branches: [dev, master]
+    branches: [dev, main]
   workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Cancel superseded PR runs only; dev/master push runs always finish.
+  # Cancel superseded PR runs only; dev/main push runs always finish.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

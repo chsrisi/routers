@@ -3,7 +3,7 @@
 
 For the backend, the console and the Android app: if the component's shipped files changed since
 the latest release tag (`v*`, highest version), its version must be higher than at that tag.
-The tags sit on `master` merge commits, so this compares file trees, not history.
+The tags sit on `main` merge commits, so this compares file trees, not history.
 
 Usage: .github/scripts/check_versions.py [--tag vX.Y.Z]   (exit 1 when a bump is missing)
 Standard library only; run from anywhere inside the repository.
