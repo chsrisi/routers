@@ -11,6 +11,19 @@
 
 ## Production deployment
 
+From `backend/` on the server, with `.env` from `.env.production.example` and the secret files in
+`.secrets/` (DEPLOY_RUNBOOK §0 lists them):
+
+```bash
+git fetch && git checkout vX.Y.Z
+docker compose -f compose.yaml -f compose.prod.yaml [-f compose.tunnel.yaml] [-f compose.sister.yaml] up -d --build
+docker compose logs -f server      # "startup config accepted", then Uvicorn's ready line
+```
+
+The server runs `alembic upgrade head` before it starts, so migrations apply with the deploy.
+It refuses to start on placeholder secrets (`settings_guard.py`); the log lists every problem
+at once. The console is `http://<host>:${WEB_PORT:-8090}` (or the tunnel hostname).
+
 ## Domain access (Cloudflare Tunnel)
 
 Routers has its **own** tunnel, token and network, separate from order-checker's (Q12). The
