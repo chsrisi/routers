@@ -24,7 +24,7 @@
 | T1.3 | Google Routes API provider within the free cap | open (needs a key and the maintainer's go) |
 | T1.4 | Fetch today's route from order-checker | blocked: order-checker's route endpoint (MAP_DISPLAY_SPEC §5) and chsrisi/order-checker#100 |
 | T2.1 | Routers sessions (order-checker's style, HS256): tables, refresh, logout, instant revocation, console refresh | built, waits for the maintainer's review |
-| T2.2 | Read-only `viewer` role | open |
+| T2.2 | Read-only `viewer` role | built, waits for the maintainer's review |
 | T2.3 | Shared internal network `compose.sister.yaml` | built, waits for the maintainer's review |
 | T2.4 | Login handoff from order-checker (`/sso`, redeem, introspection) | shapes final (UNIFIED_LOGIN_SPEC §10); blocked on order-checker's step 24 (built in parallel with its step 23, one release) and httpx as a runtime dependency (ask) |
 | T3.1 | Enrollment server: codes table, `PUBLIC_ADDRESS`, code and enroll routes, limiter, audit, live message | built, waits for the maintainer's review |

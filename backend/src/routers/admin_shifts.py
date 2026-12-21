@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Query
 
-from src.dependencies import AdminUser
+from src.dependencies import AdminUser, ConsoleUser
 from src.models import ShiftPatch
 from src.services import shift_service
 from src.services.queries import shifts as shift_queries
@@ -12,13 +12,13 @@ router = APIRouter(prefix="/api", tags=["admin"])
 
 
 @router.get("/admin/overview")
-def overview(_: AdminUser) -> dict:
+def overview(_: ConsoleUser) -> dict:
     return shift_service.overview()
 
 
 @router.get("/admin/shifts")
 def shifts(
-    _: AdminUser,
+    _: ConsoleUser,
     day_from: str | None = None,
     day_to: str | None = None,
     limit: int = Query(100, le=500),
@@ -27,12 +27,12 @@ def shifts(
 
 
 @router.get("/admin/shifts/{shift_id}")
-def shift_detail(shift_id: int, _: AdminUser) -> dict:
+def shift_detail(shift_id: int, _: ConsoleUser) -> dict:
     return shift_service.shift_detail(shift_id)
 
 
 @router.get("/admin/shifts/{shift_id}/track")
-def shift_track(shift_id: int, _: AdminUser) -> dict:
+def shift_track(shift_id: int, _: ConsoleUser) -> dict:
     return tracking_queries.track(shift_id)
 
 

@@ -14,7 +14,7 @@ import jwt
 from src.config import settings
 from src.exceptions import CodedHTTPException
 from src.models import Device
-from src.permissions import ADMIN_TOKEN_ROLE
+from src.permissions import ADMIN_TOKEN_ROLE, CONSOLE_ROLES
 from src.services.managers import conn_mgr
 from src.services.queries import devices as device_queries
 from src.services.queries import sessions as session_queries
@@ -168,8 +168,16 @@ def principal_for(token: str) -> Principal:
     return Principal(username=session["username"], sid=session["id"], role=session["role"])
 
 
+def decode_console_token(token: str) -> Principal:
+    """Any console caller, admin or viewer (reads, the WebSocket, photo links, logout)."""
+    principal = principal_for(token)
+    if principal.role not in CONSOLE_ROLES:
+        raise CodedHTTPException(403, "not a console token", "not_admin")
+    return principal
+
+
 def decode_admin_token(token: str) -> Principal:
-    """An admin caller (console routes, the WebSocket and photo links)."""
+    """An admin caller (every console write)."""
     principal = principal_for(token)
     if principal.role != ADMIN_TOKEN_ROLE:
         raise CodedHTTPException(403, "not an admin token", "not_admin")

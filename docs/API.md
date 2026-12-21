@@ -41,7 +41,7 @@ reused for another meaning (`backend/src/exceptions.py`).
 | `missing_token` | 401 | No admin token |
 | `invalid_token` | 401 | Access token invalid or expired, or its session ended (logout, revoked, expired) |
 | `invalid_refresh_token` | 401 | Refresh token invalid, expired, already used, or its session ended |
-| `not_admin` | 403 | The token is not an admin token |
+| `not_admin` | 403 | A write by a read-only viewer session, or a token that isn't a console session |
 | `wrong_credentials` | 401 | Console login with a wrong username or password |
 | `invalid_device_key` | 401 | Missing, malformed, unknown, rotated or disabled device key |
 | `device_not_found`, `place_not_found`, `route_not_found`, `shift_not_found`, `flag_not_found`, `photo_not_found` | 404 | The id does not exist (`detail`: "not found") |

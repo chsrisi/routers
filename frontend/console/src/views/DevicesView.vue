@@ -6,10 +6,12 @@ import { onMounted, ref } from 'vue'
 import { api } from '../api'
 import EnrollDialog from '../components/EnrollDialog.vue'
 import { t } from '../i18n'
+import { useSession } from '../stores/session'
 import { ago } from '../lib/format'
 import type { Device } from '../types'
 
 const msg = useMessage()
+const session = useSession()
 const devices = ref<Device[]>([])
 const name = ref('Operations phone')
 const driver = ref('')
@@ -45,7 +47,7 @@ onMounted(load)
       <code style="user-select: all; word-break: break-all; font-size: 15px">{{ shownKey.key }}</code>
       <div class="muted">Enter this key and this console's address in the Routers app's setup screen.</div>
     </NAlert>
-    <NCard size="small" title="Add a phone">
+    <NCard v-if="session.canEdit" size="small" title="Add a phone">
       <NSpace>
         <NInput v-model:value="name" placeholder="Phone name" />
         <NInput v-model:value="driver" placeholder="Driver name" />
@@ -55,12 +57,12 @@ onMounted(load)
     <NCard v-for="d in devices" :key="d.id" size="small">
       <NSpace align="center">
         <strong>#{{ d.id }}</strong>
-        <NInput :value="d.name" size="small" style="width: 180px" @change="(v: string) => patch(d, { name: v })" />
-        <NInput :value="d.driver_name" size="small" placeholder="Driver" style="width: 160px" @change="(v: string) => patch(d, { driver_name: v })" />
+        <NInput :value="d.name" :disabled="!session.canEdit" size="small" style="width: 180px" @change="(v: string) => patch(d, { name: v })" />
+        <NInput :value="d.driver_name" :disabled="!session.canEdit" size="small" placeholder="Driver" style="width: 160px" @change="(v: string) => patch(d, { driver_name: v })" />
         <NTag size="small" :type="d.active ? 'success' : 'default'">{{ d.active ? 'active' : 'disabled' }}</NTag>
       </NSpace>
       <div class="muted" style="margin: 4px 0">Last seen {{ ago(d.last_seen_at) }} · app {{ d.last_heartbeat?.app_version ?? '?' }}</div>
-      <NSpace size="small">
+      <NSpace v-if="session.canEdit" size="small">
         <NButton size="tiny" type="primary" :disabled="!d.active" @click="enrolling = { id: d.id, name: d.name }">{{ t('enroll.connect') }}</NButton>
         <NButton size="tiny" @click="rotate(d.id)">New key</NButton>
         <NButton size="tiny" @click="patch(d, { active: !d.active })">{{ d.active ? 'Disable' : 'Enable' }}</NButton>

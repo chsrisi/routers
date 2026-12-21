@@ -4,11 +4,13 @@
 import L from 'leaflet'
 import { NButton, NCard, NCheckbox, NForm, NFormItem, NInput, NInputNumber, NSelect, NSpace, NTag, useMessage } from 'naive-ui'
 import { onMounted, ref } from 'vue'
+import { useSession } from '../stores/session'
 import { api } from '../api'
 import MapView from '../components/MapView.vue'
 import { placeLayer } from '../lib/mapLayers'
 import type { Place } from '../types'
 
+const session = useSession()
 const msg = useMessage()
 const places = ref<Place[]>([])
 const editing = ref<Partial<Place> | null>(null)
@@ -31,6 +33,7 @@ function onReady(m: L.Map) {
   map = m
   layers.addTo(m)
   m.on('click', (e: L.LeafletMouseEvent) => {
+    if (!session.canEdit) return // viewers only read (plan T2.2)
     editing.value = { ...(editing.value ?? { name: '', kind: 'warehouse', radius_m: 80, watched: false, max_dwell_min: null, notes: '' }), lat: +e.latlng.lat.toFixed(6), lng: +e.latlng.lng.toFixed(6) }
     draw()
   })
@@ -61,7 +64,7 @@ onMounted(load)
   <div class="rt-grid">
     <div>
       <MapView height="70vh" @ready="onReady" />
-      <div class="muted">Click the map to place a new place (or to move the one being edited).</div>
+      <div v-if="session.canEdit" class="muted">Click the map to place a new place (or to move the one being edited).</div>
     </div>
     <div style="display: grid; gap: 8px; align-content: start">
       <NCard v-if="editing" size="small" :title="editing.id ? 'Edit place' : 'New place'">
@@ -76,12 +79,12 @@ onMounted(load)
           <NSpace><NButton type="primary" @click="save">Save</NButton><NButton @click="editing = null; draw()">Cancel</NButton></NSpace>
         </NForm>
       </NCard>
-      <NButton v-else @click="editing = { name: '', kind: 'warehouse', radius_m: 80, watched: false, max_dwell_min: null, notes: '' }">New place (then click the map)</NButton>
+      <NButton v-else-if="session.canEdit" @click="editing = { name: '', kind: 'warehouse', radius_m: 80, watched: false, max_dwell_min: null, notes: '' }">New place (then click the map)</NButton>
       <NCard v-for="p in places" :key="p.id" size="small">
         <strong>{{ p.name }}</strong> <NTag size="tiny">{{ p.kind }}</NTag>
         <NTag v-if="p.watched" size="tiny" type="error">watched{{ p.max_dwell_min ? ` · max ${p.max_dwell_min} min` : '' }}</NTag>
         <div class="muted">{{ p.radius_m }} m · {{ p.notes }}</div>
-        <NSpace size="small" style="margin-top: 4px"><NButton size="tiny" @click="edit(p)">Edit</NButton><NButton size="tiny" @click="remove(p)">Delete</NButton></NSpace>
+        <NSpace v-if="session.canEdit" size="small" style="margin-top: 4px"><NButton size="tiny" @click="edit(p)">Edit</NButton><NButton size="tiny" @click="remove(p)">Delete</NButton></NSpace>
       </NCard>
     </div>
   </div>

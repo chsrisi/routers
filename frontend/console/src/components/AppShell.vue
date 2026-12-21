@@ -49,6 +49,7 @@ function onMenu(key: string) {
     <header class="rt-bar">
       <NButton v-if="mobile" quaternary size="small" :aria-label="t('shell.menu')" @click="drawer = true">☰</NButton>
       <strong class="rt-brand">{{ t('shell.brand') }}</strong>
+      <NTag v-if="!session.canEdit" size="small" type="warning" data-test="read-only">{{ t('shell.readOnly') }}</NTag>
       <nav v-if="!mobile" class="rt-nav">
         <RouterLink v-for="p in navPages" :key="p.name" :to="p.path" class="rt-link" :class="{ on: isActive(p, route.path) }">
           <NBadge v-if="p.name === 'flags'" :value="openFlags" :max="99" :offset="[8, -2]">{{ p.label }}</NBadge>

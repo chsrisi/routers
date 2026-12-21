@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api", tags=["admin"])
 @router.websocket("/admin/ws")
 async def ws(websocket: WebSocket, token: str = Query()) -> None:
     try:
-        principal = await asyncio.to_thread(auth_service.decode_admin_token, token)
+        principal = await asyncio.to_thread(auth_service.decode_console_token, token)
     except HTTPException:
         await websocket.close(code=SESSION_ENDED)
         return

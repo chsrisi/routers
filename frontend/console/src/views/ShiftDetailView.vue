@@ -23,12 +23,14 @@ import MapView from '../components/MapView.vue'
 import { dateTime, hhmm, km } from '../lib/format'
 import { COLORS, checkpointLayer, dot, placeLayer, vanIcon } from '../lib/mapLayers'
 import { useLive } from '../stores/live'
+import { useSession } from '../stores/session'
 import type { Flag, Place, Route, ShiftDetail, TrackPoint } from '../types'
 
 const props = defineProps<{ id: string }>()
 const msg = useMessage()
 const dialog = useDialog()
 const live = useLive()
+const session = useSession()
 const detail = ref<ShiftDetail | null>(null)
 const track = ref<TrackPoint[]>([])
 const routes = ref<Route[]>([])
@@ -135,11 +137,12 @@ watch(() => props.id, load)
         v-model:value="routeId"
         :options="routes.map((r) => ({ label: r.name, value: r.id }))"
         placeholder="No route"
+        :disabled="!session.canEdit"
         clearable
         size="small"
         style="width: 200px"
       />
-      <NButton v-if="!detail.shift.ended_at" size="small" @click="endShift">End shift</NButton>
+      <NButton v-if="!detail.shift.ended_at && session.canEdit" size="small" @click="endShift">End shift</NButton>
     </div>
     <div class="rt-grid">
       <div>

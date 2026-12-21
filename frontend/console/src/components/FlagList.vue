@@ -3,12 +3,14 @@
 // follows the live store (or the parent reloads).
 import { NButton, NEmpty, NInput, NPopover, NTag, useMessage } from 'naive-ui'
 import { ref } from 'vue'
+import { useSession } from '../stores/session'
 import { RouterLink } from 'vue-router'
 import { api } from '../api'
 import { errorText } from '../lib/errors'
 import { hhmm, severityType } from '../lib/format'
 import type { Flag } from '../types'
 
+const session = useSession()
 const props = defineProps<{ flags: Flag[]; showShift?: boolean }>()
 const emit = defineEmits<{ reviewed: [flag: Flag]; focus: [flag: Flag] }>()
 const msg = useMessage()
@@ -39,7 +41,7 @@ async function review(f: Flag, status: Flag['status']) {
       <NTag v-if="f.status !== 'open'" size="tiny" round>{{ f.status }}<template v-if="f.review_note">: {{ f.review_note }}</template></NTag>
     </div>
     <div class="actions">
-      <NPopover trigger="click" placement="bottom-start">
+      <NPopover v-if="session.canEdit" trigger="click" placement="bottom-start">
         <template #trigger><NButton size="tiny">Review…</NButton></template>
         <div style="display: grid; gap: 6px; width: 240px">
           <NInput v-model:value="note" type="textarea" placeholder="Note (optional)" :rows="2" />

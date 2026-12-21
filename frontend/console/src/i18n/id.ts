@@ -15,6 +15,7 @@ export const id: Dict = {
   'shell.live': 'langsung',
   'shell.offline': 'luring',
   'shell.logout': 'Keluar',
+  'shell.readOnly': 'Hanya baca',
   'shell.logoutAll': 'Keluar dari semua perangkat',
   'shell.menu': 'Menu',
   'shell.theme': 'Tema',

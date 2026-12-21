@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Request
 
-from src.dependencies import AdminUser
+from src.dependencies import ConsoleUser
 from src.models import LoginIn, RefreshIn
 from src.services import auth_service
 
@@ -25,16 +25,16 @@ def refresh(body: RefreshIn) -> dict:
 
 
 @router.post("/auth/logout")
-async def logout(user: AdminUser) -> dict:
+async def logout(user: ConsoleUser) -> dict:
     await auth_service.logout(user)
     return {"ok": True}
 
 
 @router.post("/auth/logout-all")
-async def logout_all(user: AdminUser) -> dict:
+async def logout_all(user: ConsoleUser) -> dict:
     return {"ended": await auth_service.logout_everywhere(user)}
 
 
 @router.get("/admin/me")
-def me(user: AdminUser) -> dict:
+def me(user: ConsoleUser) -> dict:
     return {"username": user.username, "role": user.role}

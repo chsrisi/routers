@@ -1,7 +1,8 @@
 """Who may call each route (as order-checker's test_route_roles.py).
 
-For every HTTP and WebSocket route this records which guard it has: ``admin`` (the console's
-token), ``device`` (a phone's key) or ``public``. The committed snapshot
+For every HTTP and WebSocket route this records which guard it has: ``admin`` (an admin's
+console session), ``console`` (an admin's or a read-only viewer's, plan T2.2), ``device`` (a
+phone's key) or ``public``. The committed snapshot
 ``tests/contracts/route_roles.json`` must only change on purpose; a new route without an entry
 fails. Regenerate after a deliberate change::
 
@@ -20,7 +21,7 @@ from fastapi.routing import APIRoute, APIWebSocketRoute
 SNAPSHOT_PATH = Path(__file__).parent / "contracts" / "route_roles.json"
 
 # Routes that check their guard inside the handler (the WebSocket takes ?token=).
-GUARDED_IN_HANDLER = {"WS /api/admin/ws": "admin"}
+GUARDED_IN_HANDLER = {"WS /api/admin/ws": "console"}
 
 
 def _dependencies(dependant):
@@ -33,6 +34,8 @@ def _guard(route) -> str:
     names = {getattr(dep.call, "__name__", "") for dep in _dependencies(route.dependant)}
     if "require_admin" in names:
         return "admin"
+    if "require_console" in names:
+        return "console"
     if "require_device" in names:
         return "device"
     return "public"
@@ -74,9 +77,21 @@ def test_admin_and_device_prefixes_carry_their_guard():
             continue
         path = key.split(" ", 1)[1]
         if path.startswith("/api/admin/"):
-            assert guard == "admin", key
+            assert guard in {"admin", "console"}, key
         if path.startswith("/api/device/"):
             assert guard == "device", key
+
+
+# Console routes a viewer may call although they aren't GETs: they change nothing stored.
+VIEWER_POSTS = {"POST /api/admin/routes/plan", "POST /api/auth/logout", "POST /api/auth/logout-all"}
+
+
+def test_a_viewer_never_reaches_a_write():
+    """T2.2: every console route that changes data needs an admin; viewers only read."""
+    for key, guard in current_table().items():
+        method = key.split(" ", 1)[0]
+        if guard == "console" and method not in {"GET", "WS"}:
+            assert key in VIEWER_POSTS, key
 
 
 if __name__ == "__main__":

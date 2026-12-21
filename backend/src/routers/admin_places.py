@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from src.dependencies import AdminUser
+from src.dependencies import AdminUser, ConsoleUser
 from src.models import PlaceIn
 from src.services import place_service
 from src.services.queries import places as place_queries
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api", tags=["admin"])
 
 
 @router.get("/admin/places")
-def places(_: AdminUser) -> list[dict]:
+def places(_: ConsoleUser) -> list[dict]:
     return place_queries.list_places()
 
 

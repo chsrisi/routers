@@ -61,3 +61,33 @@ describe('session', () => {
     expect(s.token).toBeNull()
   })
 })
+
+describe('session role', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    vi.unstubAllGlobals()
+  })
+
+  it('a viewer session cannot edit (plan T2.2)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/api/admin/me' ? json(200, { username: 'oc-viewer', role: 'viewer' }) : json(200, { access_token: 'A', refresh_token: 'R', username: 'oc-viewer' }),
+      ),
+    )
+    const s = useSession()
+    await s.login('oc-viewer', 'pw')
+    expect(s.role).toBe('viewer')
+    expect(s.canEdit).toBe(false)
+    s.clear()
+    expect(s.canEdit).toBe(true)
+  })
+
+  it('an admin session edits', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === '/api/admin/me' ? json(200, { username: 'admin', role: 'admin' }) : json(200, { access_token: 'A', refresh_token: 'R', username: 'admin' }))))
+    const s = useSession()
+    await s.login('admin', 'pw')
+    expect(s.canEdit).toBe(true)
+  })
+})

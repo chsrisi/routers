@@ -118,3 +118,38 @@ def test_expired_sessions_are_removed(client):
     sid = jwt.decode(tokens["access_token"], options={"verify_signature": False})["sid"]
     assert session_queries.delete_expired(datetime.now(UTC) + timedelta(days=2)) == 1
     assert session_queries.get_session(sid) is None
+
+
+def test_a_viewer_reads_but_cannot_write(client):
+    """T2.2: a viewer session (order-checker's `routers_role: view`, T2.4) sees the console's
+    data and live feed, and every write answers 403 `not_admin`."""
+    from src.services import auth_service
+
+    viewer = _bearer(auth_service.start_session("oc-viewer", "viewer", source="oc")["access_token"])
+    me = client.get("/api/admin/me", headers=viewer)
+    assert me.json() == {"username": "oc-viewer", "role": "viewer"}
+    for path in (
+        "/api/admin/overview",
+        "/api/admin/devices",
+        "/api/admin/routes",
+        "/api/admin/places",
+    ):
+        assert client.get(path, headers=viewer).status_code == 200, path
+    writes = [
+        ("post", "/api/admin/devices", {"name": "x", "driver_name": ""}),
+        ("post", "/api/admin/places", {"name": "x", "kind": "depot", "lat": 0, "lng": 0}),
+        ("post", "/api/admin/routes", {"name": "x", "stops": []}),
+    ]
+    for method, path, body in writes:
+        r = client.request(method, path, json=body, headers=viewer)
+        assert r.status_code == 403 and r.json()["code"] == "not_admin", path
+    token = viewer["Authorization"][7:]
+    with client.websocket_connect(f"/api/admin/ws?token={token}"):
+        pass
+
+
+def test_order_checker_roles_map_onto_routers_roles():
+    from src.permissions import CONSOLE_ROLES, OC_ROLE_TO_ROUTERS
+
+    assert OC_ROLE_TO_ROUTERS == {"admin": "admin", "view": "viewer"}
+    assert set(OC_ROLE_TO_ROUTERS.values()) <= CONSOLE_ROLES

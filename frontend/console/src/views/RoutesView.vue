@@ -6,6 +6,7 @@
 import L from 'leaflet'
 import { NButton, NCard, NEmpty, NInput, NInputNumber, NSelect, NSpace, NTag, useDialog, useMessage } from 'naive-ui'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useSession } from '../stores/session'
 import { api } from '../api'
 import MapView from '../components/MapView.vue'
 import { t } from '../i18n'
@@ -15,6 +16,7 @@ import { distance, duration, moveStop, stopAt, stopBody } from '../lib/routeEdit
 import { useIsMobile } from '../lib/useIsMobile'
 import type { Device, Place, Route, RoutePlan, RouteStop } from '../types'
 
+const session = useSession()
 const msg = useMessage()
 const dialog = useDialog()
 const mobile = useIsMobile()
@@ -245,7 +247,7 @@ onMounted(load)
           <NButton @click="close">{{ t('common.cancel') }}</NButton>
         </NSpace>
       </NCard>
-      <NButton v-else type="primary" @click="startNew">{{ t('routes.new') }}</NButton>
+      <NButton v-else-if="session.canEdit" type="primary" @click="startNew">{{ t('routes.new') }}</NButton>
 
       <NEmpty v-if="!routes.length" class="rt-empty" :description="t('routes.none')" />
       <NCard v-for="r in routes" :key="r.id" size="small" class="route" @click="editing ? undefined : show(r)">
@@ -260,12 +262,12 @@ onMounted(load)
         </div>
         <div class="muted">{{ r.stops.map((s) => s.name).join(' → ') }}</div>
         <NSpace size="small" class="actions">
-          <template v-if="r.source === 'local'">
+          <template v-if="r.source === 'local' && session.canEdit">
             <NButton size="tiny" @click.stop="edit(r)">{{ t('routes.edit') }}</NButton>
             <NButton size="tiny" @click.stop="remove(r)">{{ t('common.delete') }}</NButton>
           </template>
-          <span v-else class="muted">{{ t('routes.readOnly') }}</span>
-          <NButton size="tiny" type="primary" secondary @click.stop="useToday(r)">{{ t('routes.useToday') }}</NButton>
+          <span v-else-if="r.source !== 'local'" class="muted">{{ t('routes.readOnly') }}</span>
+          <NButton v-if="session.canEdit" size="tiny" type="primary" secondary @click.stop="useToday(r)">{{ t('routes.useToday') }}</NButton>
         </NSpace>
       </NCard>
     </div>

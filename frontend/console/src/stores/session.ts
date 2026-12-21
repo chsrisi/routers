@@ -50,10 +50,15 @@ const refreshers = new WeakMap<object, () => Promise<boolean>>()
 export const useSession = defineStore('session', {
   state: () => ({
     username: '' as string,
+    /** `admin` edits; `viewer` only reads (plan T2.2): editing controls are hidden. */
+    role: 'admin' as 'admin' | 'viewer',
     loggedIn: false,
     token: read(TOKEN_KEY) as string | null,
     refreshToken: read(REFRESH_KEY) as string | null,
   }),
+  getters: {
+    canEdit: (state) => state.role === 'admin',
+  },
   actions: {
     /** The token source of the app's API client: a 401 refreshes once, then retries. */
     tokenSource(): TokenSource {
@@ -96,8 +101,7 @@ export const useSession = defineStore('session', {
     async restore() {
       if (!this.token && !this.refreshToken) return
       try {
-        const me = await new HttpClient(this.tokenSource()).get<{ username: string }>('/api/admin/me')
-        this.username = me.username
+        await this.loadMe()
         this.loggedIn = true
       } catch {
         this.clear()
@@ -106,7 +110,14 @@ export const useSession = defineStore('session', {
     async login(username: string, password: string) {
       const pair = await this.plainClient().post<TokenPair>('/api/auth/login', { username, password })
       this.store(pair)
+      await this.loadMe()
       this.loggedIn = true
+    },
+    /** Who this session is and what it may do. */
+    async loadMe() {
+      const me = await new HttpClient(this.tokenSource()).get<{ username: string; role?: string }>('/api/admin/me')
+      this.username = me.username
+      this.role = me.role === 'viewer' ? 'viewer' : 'admin'
     },
     /** Ends this session on the server, then here (here even when the server can't be reached). */
     async logout() {
@@ -134,6 +145,7 @@ export const useSession = defineStore('session', {
       this.refreshToken = null
       this.loggedIn = false
       this.username = ''
+      this.role = 'admin'
     },
   },
 })

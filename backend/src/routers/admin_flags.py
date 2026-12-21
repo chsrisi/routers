@@ -5,7 +5,7 @@ import os
 from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
 
-from src.dependencies import AdminUser
+from src.dependencies import AdminUser, ConsoleUser
 from src.exceptions import CodedHTTPException
 from src.models import FlagPatch
 from src.services import flag_service
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api", tags=["admin"])
 
 @router.get("/admin/flags")
 def flags(
-    _: AdminUser,
+    _: ConsoleUser,
     status: str | None = "open",
     shift_id: int | None = None,
     limit: int = Query(200, le=1000),
@@ -31,7 +31,7 @@ async def review_flag(flag_id: int, body: FlagPatch, _: AdminUser) -> dict:
 
 
 @router.get("/admin/photos/{photo_id}")
-def photo(photo_id: int, _: AdminUser) -> FileResponse:
+def photo(photo_id: int, _: ConsoleUser) -> FileResponse:
     path = photo_queries.photo_path(photo_id)
     if path is None or not os.path.exists(path):
         raise CodedHTTPException(404, "not found", "photo_not_found")

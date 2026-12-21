@@ -51,6 +51,10 @@ console request, photo link and WebSocket loads the live session in one statemen
 answers 401 on the next request and closes the session's sockets (close code 4401). A refresh
 token works once (deleted and read in one statement) and rotates; the session's expiry moves
 with it. The scheduler removes expired sessions every minute. Device keys are separate.
+**Roles** (`permissions.py`, `tests/contracts/route_roles.json`): `admin` may do everything;
+`viewer` (read only; order-checker's `routers_role: view`, T2.4) may call every GET, the
+WebSocket, photo links, the route preview and logout; every other console route answers 403
+`not_admin`. The console hides editing controls for a viewer and shows "Read only".
 
 Every phone item carries a `client_id` UUID: a resent batch is ignored.
 

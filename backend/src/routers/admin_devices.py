@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Request
 
-from src.dependencies import AdminUser
+from src.dependencies import AdminUser, ConsoleUser
 from src.models import DeviceIn, DevicePatch
 from src.services import device_service, enrollment_service
 from src.services.queries import devices as device_queries
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api", tags=["admin"])
 
 
 @router.get("/admin/devices")
-def devices(_: AdminUser) -> list[dict]:
+def devices(_: ConsoleUser) -> list[dict]:
     return device_queries.list_devices()
 
 

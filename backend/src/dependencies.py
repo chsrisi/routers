@@ -25,6 +25,17 @@ def require_admin(
     return auth_service.decode_admin_token(raw)
 
 
+def require_console(
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    token: Annotated[str | None, Query()] = None,
+) -> Principal:
+    """Admin or viewer (plan T2.2): reads only. Bearer header, or ?token= for <img> tags."""
+    raw = creds.credentials if creds else token
+    if not raw:
+        raise CodedHTTPException(401, "missing token", "missing_token")
+    return auth_service.decode_console_token(raw)
+
+
 def require_device(
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> Device:
@@ -32,4 +43,5 @@ def require_device(
 
 
 AdminUser = Annotated[Principal, Depends(require_admin)]
+ConsoleUser = Annotated[Principal, Depends(require_console)]
 CurrentDevice = Annotated[Device, Depends(require_device)]
