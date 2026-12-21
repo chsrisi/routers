@@ -476,6 +476,70 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/device/app/apk/{version_code}": {
+      "get": {
+        "description": "A published APK (no device key; LAN only). 404 `apk_not_found`.",
+        "operationId": "app_apk_api_device_app_apk__version_code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_code",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Version Code",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.android.package-archive": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "App Apk",
+        "tags": [
+          "device"
+        ]
+      }
+    },
+    "/api/device/app/latest": {
+      "get": {
+        "description": "The newest published app release (plan T4.1). No device key: a phone with a broken key\nor a disabled device must still be able to update (OTA_UPDATES_SPEC O3). LAN only: refused\nthrough the tunnel (P-9). 404 `release_not_found` while nothing is published.",
+        "operationId": "app_latest_api_device_app_latest_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response App Latest Api Device App Latest Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "App Latest",
+        "tags": [
+          "device"
+        ]
+      }
+    },
     "/api/device/enroll": {
       "post": {
         "description": "The only route without a device key: trades a one-time code for the device's new key\n(QR_ENROLLMENT_SPEC \u00a74.2). Rate-limited per client IP.",

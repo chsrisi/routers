@@ -111,6 +111,14 @@ class Settings:
     oc_service_key: str = field(
         default_factory=lambda: (get_config_value("OC_SERVICE_KEY") or "").strip()
     )
+    # Over-the-air app updates (plan T4.1): where published APKs and latest.json live, and the
+    # LAN address the phone updates from (P-9: updates are LAN-only; handed out in /today).
+    app_releases_dir: str = field(
+        default_factory=lambda: get_config_value("APP_RELEASES_DIR", "./data/releases/app")
+    )
+    app_update_address: str = field(
+        default_factory=lambda: (get_config_value("APP_UPDATE_ADDRESS") or "").strip().rstrip("/")
+    )
     photo_dir: str = field(default_factory=lambda: get_config_value("PHOTO_DIR", "./data/photos"))
     # Operations day (the phone opens a shift at ops_start on its own, the server closes it at
     # ops_end). Local time of the operations.

@@ -30,10 +30,12 @@ for the deployment; items that are still open live in `TODO.md` §1.
 
 - [ ] A tunnel of routers' own in the dashboard (not order-checker's), its token in
       `.secrets/cloudflared_token` owned by UID 65532 (`compose.tunnel.yaml` header).
-- [ ] The three Access applications **before** the public hostname
+- [ ] The four Access applications **before** the public hostname
       `<routers hostname> → http://console:80` (`compose.tunnel.yaml` header): the hostname
       (e-mail one-time PIN), `/api/device` (Service Auth, service token `routers-phone`),
-      `/api/device/enroll` (Bypass).
+      `/api/device/enroll` (Bypass), `/api/device/app` (Block: app updates are LAN-only).
+- [ ] `APP_UPDATE_ADDRESS` = the server's LAN address, so phones set up through the hostname
+      update on the company Wi-Fi (OPERATIONS "Publishing an app release").
 - [ ] The service token's Client ID as `DEVICE_ACCESS_CLIENT_ID` in `.env`, its secret in
       `.secrets/device_access_client_secret`; `PUBLIC_ADDRESS=https://<routers hostname>`.
 - [ ] `TUNNEL_SUBNET` free on the host and not order-checker's `10.254.254.0/29` (default

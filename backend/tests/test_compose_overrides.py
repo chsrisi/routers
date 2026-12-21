@@ -154,3 +154,12 @@ def test_order_checker_key_is_a_file_on_the_server():
     assert _server_secret_sources(sister) <= set(Settings.__dataclass_fields__)
     env = dict(e.split("=", 1) for e in sister["services"]["server"]["environment"])
     assert env == {"OC_INTERNAL_URL": "${OC_INTERNAL_URL:-http://oc-internal:8001}"}
+
+
+def test_app_releases_survive_a_redeploy():
+    """Plan T4.1, P-10: published APKs live in their own volume, where the server reads them."""
+    compose = _load("compose.yaml")
+    server = compose["services"]["server"]
+    assert "releases:/app/data/releases/app" in server["volumes"]
+    assert "APP_RELEASES_DIR=/app/data/releases/app" in server["environment"]
+    assert "releases" in compose["volumes"]

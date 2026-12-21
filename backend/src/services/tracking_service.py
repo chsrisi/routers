@@ -23,9 +23,14 @@ from src.timezone import utcnow
 
 def today(device: Device) -> dict[str, Any]:
     """The phone's day. `access` carries the current Cloudflare Access service token (E7), so a
-    rotated token reaches every phone before the old one is removed."""
+    rotated token reaches every phone before the old one is removed. `updates_address` is the
+    LAN address the app updates from (plan T4.1, P-9), or None: then its own server address."""
     shift = shift_queries.open_shift_of(device.id)
-    return {"access": enrollment_service.device_access()} | payloads.today_payload(
+    extra = {
+        "access": enrollment_service.device_access(),
+        "updates_address": settings.app_update_address or None,
+    }
+    return extra | payloads.today_payload(
         device,
         shift,
         photo_queries.photo_kinds(shift["id"]) if shift else [],

@@ -4,11 +4,13 @@ changes only (old APKs stay in the field)."""
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Form, Path, Request, UploadFile
+from fastapi.responses import FileResponse
 
 from src.dependencies import CurrentDevice
 from src.models import PHOTO_KIND_PATTERN, EnrollIn, IngestIn, ShiftEndIn, ShiftStartIn
-from src.services import enrollment_service, tracking_service
+from src.exceptions import not_found
+from src.services import app_releases, enrollment_service, tracking_service
 
 router = APIRouter(prefix="/api/device", tags=["device"])
 
@@ -20,6 +22,30 @@ async def enroll(body: EnrollIn, request: Request) -> dict:
     return await enrollment_service.enroll(
         body.code, request.client.host if request.client else "unknown"
     )
+
+
+@router.get("/app/latest")
+def app_latest() -> dict:
+    """The newest published app release (plan T4.1). No device key: a phone with a broken key
+    or a disabled device must still be able to update (OTA_UPDATES_SPEC O3). LAN only: refused
+    through the tunnel (P-9). 404 `release_not_found` while nothing is published."""
+    answer = app_releases.latest_answer()
+    if answer is None:
+        raise not_found("release")
+    return answer
+
+
+@router.get(
+    "/app/apk/{version_code}",
+    response_class=FileResponse,
+    responses={200: {"content": {app_releases.APK_MEDIA_TYPE: {}}}},
+)
+def app_apk(version_code: Annotated[int, Path(ge=1)]) -> FileResponse:
+    """A published APK (no device key; LAN only). 404 `apk_not_found`."""
+    path = app_releases.apk_path(version_code)  # an int can't traverse directories
+    if path is None:
+        raise not_found("apk")
+    return FileResponse(path, media_type=app_releases.APK_MEDIA_TYPE, filename=path.name)
 
 
 @router.get("/today")

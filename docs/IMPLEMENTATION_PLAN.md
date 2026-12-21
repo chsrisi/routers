@@ -32,7 +32,7 @@
 | T3.3 | Phone camera: CameraX + zxing-cpp, decoder, engine, `CameraSheet` (QR only) | built (copied from #99 at 387d44e; re-checked against the merge 38da8b7, no Android change since), waits for the maintainer's review |
 | T3.4 | Phone setup: Scan QR / code / key, enroll call, "Connect again" | built, checked on the AVD at the phone's size; waits for the maintainer's review |
 | T3.6 | The phone through the public tunnel: Access service token from enroll and `/today`, `CF-Access-*` headers, Access applications by path (E7) | built, waits for the maintainer's review and the tunnel values |
-| T4.1 | Update server: releases service, `/api/device/app/latest` and `/apk/{code}`, publish script, volume, LAN-only (P-9) | in progress |
+| T4.1 | Update server: releases service, `/api/device/app/latest` and `/apk/{code}`, publish script, volume, LAN-only (P-9) | built, waits for the maintainer's review |
 | T4.2 | App updater (order-checker's `updater/`), shift rule, card and blocking screen, worker | open |
 | T4.3 | Release signing key (maintainer), docs, the one cable install | open (the maintainer generates the key) |
 | T3.5 | Re-check against order-checker `dev` after #99 merges; acceptance on the real phone | re-check done (2026-12-21: #99 merged as 38da8b7, none of its Android files changed after 387d44e); acceptance on the real phone waits for the maintainer's OK to install |

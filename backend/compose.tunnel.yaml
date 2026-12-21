@@ -12,12 +12,14 @@
 #
 #   <routers hostname>  →  http://console:80
 #
-# Three Access applications on that hostname, by path (the most specific path wins; ROUTERS_DELTA
+# Four Access applications on that hostname, by path (the most specific path wins; ROUTERS_DELTA
 # round 4, E7). Create them before the hostname, or the console is public in between:
 #
 #   <routers hostname>                     console: e-mail one-time PIN
 #   <routers hostname>/api/device          the phone: Service Auth, service token "routers-phone"
 #   <routers hostname>/api/device/enroll   Bypass (the one-time code is the gate; rate-limited)
+#   <routers hostname>/api/device/app      Block everyone (app updates are LAN-only, plan T4.1;
+#                                          nginx refuses them from cloudflared as well)
 #
 # The phone gets the service token from the server when it enrolls and in every /today answer,
 # never from the QR. PUBLIC_ADDRESS is then https://<routers hostname>.
@@ -55,6 +57,9 @@ services:
         ipv4_address: ${TUNNEL_SERVER_IP:-10.254.253.2}
 
   console:
+    environment:
+      # nginx refuses the app-update routes from this address (LAN-only updates, plan T4.1)
+      - TUNNEL_PEER=${TUNNEL_CLOUDFLARED_IP:-10.254.253.6}
     networks:
       default:
       tunnel:

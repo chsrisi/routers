@@ -29,10 +29,11 @@ at once. The console is `http://<host>:${WEB_PORT:-8090}` (or the tunnel hostnam
 Routers has its **own** tunnel, token and network, separate from order-checker's (Q12). The
 override is `backend/compose.tunnel.yaml`; its header is the reference:
 
-- One public hostname, `<routers hostname> → http://console:80`, with three Cloudflare Access
+- One public hostname, `<routers hostname> → http://console:80`, with four Cloudflare Access
   applications by path (the most specific wins): the hostname (e-mail one-time PIN, the
-  console), `/api/device` (Service Auth with the service token `routers-phone`, the phone) and
-  `/api/device/enroll` (Bypass: the one-time code is the gate, rate-limited). Create them first.
+  console), `/api/device` (Service Auth with the service token `routers-phone`, the phone),
+  `/api/device/enroll` (Bypass: the one-time code is the gate, rate-limited) and
+  `/api/device/app` (Block: app updates are LAN-only). Create them first.
 - The phone's service token: Client ID as `DEVICE_ACCESS_CLIENT_ID` in `.env`, the secret only in
   `.secrets/device_access_client_secret` (mounted by the override). The server gives it to a phone
   when it enrolls and in every `/today` answer, never in the QR. `PUBLIC_ADDRESS` is
@@ -78,6 +79,28 @@ Every call over the network still carries a service key.
 
 When order-checker is down, open sessions run until their access token ends (15 min); then the
 console shows routers' own login, which always works (break-glass, L4).
+
+## Publishing an app release
+
+The phone updates itself from routers' server, **on the LAN only** (plan step 4, P-9): the update
+routes are refused through the tunnel (nginx, and a fourth Access application `/api/device/app`
+with a Block policy). Set `APP_UPDATE_ADDRESS` to the server's LAN address (for example
+`http://<server LAN IP>:8090`) when the phones are set up through the public hostname; they get
+it in `/today`. Without it a phone updates from its own server address.
+
+1. Build the release APK signed with the release key (RELEASE.md §5) and check the signature:
+   `apksigner verify --print-certs app-release.apk`.
+2. From `backend/` on the server, a dry run, then publish:
+
+        docker compose cp app-release.apk server:/tmp/app.apk
+        docker compose exec server python -m scripts.publish_client_release /tmp/app.apk \
+            --version-code <N> --version-name <x.y.z> [--min-supported <N>] [--notes "..."]
+        # the same with --confirm
+
+   The versionCode must rise; `--min-supported` makes older apps show "Update required".
+   Published APKs stay in the `routers_releases` volume.
+3. The phone finds it within an hour (or at once with "Check for updates"); the driver confirms
+   Android's install prompt. Optional updates wait until no shift is open.
 
 ## Console sessions
 

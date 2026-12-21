@@ -53,3 +53,22 @@ def test_no_console_page_starts_with_api():
 def test_vite_dev_proxy_matches_nginx():
     """`npm run dev` proxies the same prefix to a local backend (same origin as production)."""
     assert "'/api'" in VITE_CONFIG.read_text(encoding="utf-8")
+
+
+def test_app_updates_are_refused_from_the_tunnel():
+    """Plan T4.1, P-9: app updates are LAN-only. nginx refuses them from cloudflared's fixed
+    address, the tunnel's only way in, whatever the Access applications say."""
+    import yaml
+
+    text = TEMPLATE.read_text(encoding="utf-8")
+    block = re.search(r"location \^~ /api/device/app/ \{(.*?)\n    \}", text, re.S)
+    assert block, "location ^~ /api/device/app/ missing"
+    assert "deny ${TUNNEL_PEER};" in block.group(1)
+    assert "proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT};" in block.group(1)
+    dockerfile = (ROOT / "frontend" / "web" / "Dockerfile").read_text(encoding="utf-8")
+    default = re.search(r"TUNNEL_PEER=(\S+)", dockerfile)
+    assert default
+    tunnel = yaml.safe_load((ROOT / "backend" / "compose.tunnel.yaml").read_text(encoding="utf-8"))
+    cloudflared = tunnel["services"]["cloudflared"]["networks"]["tunnel"]["ipv4_address"]
+    assert f"TUNNEL_PEER={cloudflared}" in tunnel["services"]["console"]["environment"]
+    assert cloudflared.endswith(f":-{default.group(1)}}}")
