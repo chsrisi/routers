@@ -40,6 +40,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonObject
@@ -288,6 +290,9 @@ class TrackerService : Service() {
             val prefs = Prefs(ctx)
             prefs.today = today.toString()
             prefs.apply(DeviceAccess.update(today)) // a rotated Access token (E7)
+            if ("updates_address" in today) {
+                prefs.updatesAddress = (today["updates_address"] as? JsonPrimitive)?.contentOrNull ?: ""
+            }
             prefs.lastSyncAt = System.currentTimeMillis()
             today["ops"]?.jsonObject?.let { ops ->
                 ops["start"]?.jsonPrimitive?.content?.let { prefs.opsStart = it }

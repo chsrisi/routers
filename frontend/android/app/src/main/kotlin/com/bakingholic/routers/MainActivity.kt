@@ -10,9 +10,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
+import com.bakingholic.routers.settings.Prefs
 import com.bakingholic.routers.shift.ShiftControl
 import com.bakingholic.routers.ui.App
 import com.bakingholic.routers.ui.Blue
+import com.bakingholic.routers.updater.Updates
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val stopSince = mutableLongStateOf(0L)
@@ -35,6 +39,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         ShiftControl.check(this, "app_open")
+        if (Prefs(this).configured) lifecycleScope.launch { Updates.get(this@MainActivity).check(minIntervalMillis = 60_000) }
     }
 
     companion object {

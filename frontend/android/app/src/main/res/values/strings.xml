@@ -34,4 +34,27 @@
     <string name="connect_again_title">Connect this phone again?</string>
     <string name="connect_again_text">This phone stops sending until it is connected again with a new QR or key from the console.</string>
     <string name="action_cancel">Cancel</string>
+
+    <!-- App updates (plan step 4) -->
+    <string name="update_available">Update available: Routers %1$s</string>
+    <string name="update_after_shift">Update %1$s is ready. It is offered when the shift ends.</string>
+    <string name="update_required">Update required</string>
+    <string name="update_installed">This app (%1$s) is too old for the server. Update it to continue.</string>
+    <string name="update_downloading">Downloading %1$s…</string>
+    <string name="update_installing">Installing %1$s… Confirm when Android asks.</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">The app is up to date.</string>
+    <string name="update_unreachable">Updates are checked on the company Wi-Fi. Not reachable now.</string>
+    <string name="update_permission">Allow Routers to install updates (Settings opened), then tap Try again.</string>
+    <string name="update_download_failed">The download failed</string>
+    <string name="update_install_failed">The update was not installed</string>
+    <string name="update_reject_hash">The download is damaged. Try again.</string>
+    <string name="update_reject_unreadable">The download is not an app Android can read.</string>
+    <string name="update_reject_package">The download is a different app. Tell the administrator.</string>
+    <string name="update_reject_signer">The download is not signed with Routers\' key. Tell the administrator.</string>
+    <string name="update_reject_not_newer">The download is not newer than this app.</string>
+    <string name="action_update">Update</string>
+    <string name="action_later">Later</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_check_updates">Check for updates</string>
 </resources>

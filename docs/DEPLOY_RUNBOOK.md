@@ -128,4 +128,9 @@ the phone, also through the public tunnel (step 3). Run §0 in full.
 - **Order-checker login:** only once order-checker's release with its step 24 is deployed; then
   the combined acceptance (plan T2.4 with order-checker's T24.6).
 - **Relogin:** n/a (first deployment).
-- **Phone:** install the 0.2.0 app (versionCode 2) after the backend is up (RELEASE §5).
+- **Phone, once by cable** (ROUTERS_DELTA round 6, O2): outside a shift and with nothing waiting
+  to upload ("Waiting to upload: 0"), uninstall the debug build if the itel has one (its setup is
+  lost), then install the release-signed 0.2.0 (versionCode 2) and connect it (Scan QR). Publish
+  the same APK with `scripts.publish_client_release` (versionCode 2), so the server knows its
+  current release. From then on, versions arrive over the air on the company Wi-Fi.
+  Settings → Install unknown apps: Routers is asked for once, at the first update.

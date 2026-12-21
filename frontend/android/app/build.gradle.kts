@@ -101,6 +101,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    implementation(libs.androidx.work.runtime.ktx) // the hourly update check (plan T4.2)
     // Scanning the enrollment QR (QR_ENROLLMENT_SPEC §4.4).
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)

@@ -54,17 +54,56 @@ git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
 
 ## 5. Phone app releases
 
-The app (`frontend/android`) is installed on the company phone by the maintainer (no
-over-the-air updates yet; TODO backlog). Install it **after** the backend it needs is deployed.
+The app (`frontend/android`) updates itself from routers' server, on the LAN (OPERATIONS
+"Publishing an app release"). Publish it **after** the backend it needs is deployed, and never
+in the same window as another rollout.
 
 - [ ] `rt.versionCode` raised by 1 (never reused), `rt.versionName` bumped.
-- [ ] Release build signed with the release key (none yet: TODO backlog "Release signing key";
-      until then a debug build, installed by the maintainer).
+- [ ] Release build signed with the release key:
+      `cd frontend/android && ./gradlew :app:assembleRelease` with `keystore.properties` (below).
+- [ ] Signature checked against the fingerprint below:
+      `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk`, the
+      `Signer #1 certificate SHA-256 digest` line. A mismatch means the wrong key: do not publish
+      (every phone would refuse it: "not signed with Routers' key").
+- [ ] Published with `scripts.publish_client_release`: dry run, then `--confirm`. Raise
+      `--min-supported` only when older builds must stop (they show "Update required").
 - [ ] One phone updated and checked (a shift starts, the trail arrives) before others.
 
 ### Signing key
 
-Not generated yet (TODO backlog).
+One permanent key for every routers build (OTA_UPDATES_SPEC O1): Android installs an update only
+when it is signed with the same key as the installed app. Lost key = every phone uninstalled and
+set up again by cable.
+
+**Generate it once, on your machine** (`keytool` comes with the JDK):
+
+```bash
+mkdir -p ~/keys/routers && chmod 700 ~/keys/routers
+keytool -genkeypair -v \
+  -keystore ~/keys/routers/routers-release.p12 -storetype PKCS12 \
+  -alias routers -keyalg RSA -keysize 4096 -validity 36500 \
+  -dname "CN=Bakingholic Routers"
+keytool -list -v -keystore ~/keys/routers/routers-release.p12 -alias routers | grep -E "SHA256:"
+```
+
+PKCS12 uses one password for the store and the key: a long random one from the password
+manager. **Back it up before the first release build:** the password manager (password, alias,
+fingerprint, the `.p12` attached), and an offline copy on a USB stick kept apart, the password
+written separately. Restore test: copy the backup to a temporary folder, run `keytool -list` on
+it, compare the fingerprint. Never in the repository (`*.p12`, `*.jks`, `keystore.properties`
+are git-ignored).
+
+`frontend/android/keystore.properties` (on your machine only):
+
+```properties
+storeFile=/home/<you>/keys/routers/routers-release.p12
+storePassword=<password>
+keyAlias=routers
+keyPassword=<same password>
+```
+
+- Release key (alias `routers`): fingerprint **to be recorded here once generated** (it is
+  public).
 
 ## 6. After the release
 

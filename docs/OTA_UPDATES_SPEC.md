@@ -1,7 +1,8 @@
 # Over-the-air app updates: spec
 
 Checked against routers `501856f` (branch `release/v0.2.0`) and order-checker `afbe94b` (its
-`dev` after #104). Status: **questions open** (O1–O7); asked before the v0.2.0 release.
+`dev` after #104). Status: **decided** (`ROUTERS_DELTA.md` round 6, O1–O7); built in plan step 4, with P-9 for the
+LAN-only updates.
 
 ## 1. Goal
 
