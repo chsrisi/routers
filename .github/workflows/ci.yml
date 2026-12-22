@@ -285,9 +285,11 @@ jobs:
 
   dependency-review:
     # Dependencies a PR adds or changes (uv, npm, Gradle, Actions), against GitHub's advisory
-    # database. PRs only; skipped elsewhere, which ci-ok counts as passed.
+    # database. PRs only; skipped elsewhere, which ci-ok counts as passed. Public repositories
+    # only: on a private one without the dependency graph the API answers 403 Forbidden (PR #3).
+    # pip-audit and npm audit above still check the backend's and the console's dependencies.
     name: security (dependency review)
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
