@@ -110,6 +110,28 @@ restore the backup taken in §2 instead.
 
 ## 4. Release-specific steps
 
+### v0.2.1 (ports and the tunnel)
+
+A deployment fix on top of v0.2.0 (PR #5). The console, server and PostgreSQL publish on
+`0.0.0.0` in production too, each port set in `.env`. The server leaves the `tunnel` network:
+the tunnel's only hostname is the console, which forwards `/api/` (the phone included). A
+`DATABASE_URL` pointing at `db:<host port>` is refused with the reason.
+
+- **Migrations:** none (head stays `0004`). Rollback revision: `0004`; roll back by deploying
+  `v0.2.0` again.
+- **Secrets and `.env`:** `.secrets/database_url` must say `@db:5432` (the port inside the
+  network), whatever `DB_PORT` is. `.env`: `WEB_PORT` (8090), `SERVER_PORT` (8091, new),
+  `DB_PORT` (5433), all free on the host; drop `TUNNEL_SERVER_IP` if it was set. Undo any
+  local edit to the compose files (`git status` in the checkout is clean).
+- **Scripts:** none.
+- **Extra smoke tests:** `docker compose ps` shows `0.0.0.0:<WEB_PORT>`, `0.0.0.0:<SERVER_PORT>`
+  and `0.0.0.0:<DB_PORT>`; `curl http://<LAN address>:<SERVER_PORT>/healthz` answers;
+  `docker network inspect routers_tunnel` lists only the console and cloudflared. Through the
+  hostname the console asks for the PIN, and `/api/device/today` without the Access headers is
+  stopped by Access.
+- **Relogin:** none.
+- **Phone:** nothing to install.
+
 ### v0.2.0 (first deployment)
 
 Routers' first release: order-checker's project structure, the route editor (step 1), console
