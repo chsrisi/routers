@@ -102,8 +102,7 @@ keyAlias=routers
 keyPassword=<same password>
 ```
 
-- Release key (alias `routers`): fingerprint **to be recorded here once generated** (it is
-  public).
+- Release key (alias `routers`, generated 2026-12-22): `SHA256: 67:D3:C5:26:21:7E:01:D1:8B:2E:DF:F5:EE:44:B5:06:D0:43:2B:15:BB:9D:FA:AA:EB:79:1C:60:1E:76:29:45`
 
 ## 6. After the release
 
