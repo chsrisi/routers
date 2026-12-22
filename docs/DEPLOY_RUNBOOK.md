@@ -19,7 +19,8 @@ for the deployment; items that are still open live in `TODO.md` §1.
       `OPS_START`, `OPS_END`, `WEB_PORT`, `SERVER_PORT`, `DB_PORT`). The three ports (default
       8090, 8091, 5433) free on the host (order-checker uses 8000, 5432 and its own web port).
 - [ ] Secret files in `backend/.secrets/` (chmod 700, files 600): `postgres_password`,
-      `app_password`, `database_url` (with the app password), `admin_password`, `secret_key` (≥ 32
+      `app_password`, `database_url` (with the app password, always `@db:5432`: `DB_PORT` is only
+      the host port), `admin_password`, `secret_key` (≥ 32
       random bytes). Never in `.env`.
 - [ ] Start: `docker compose -f compose.yaml -f compose.prod.yaml up -d --build`. The startup
       guard passes (no "refusing to start" in `docker compose logs server`); migrations ran.

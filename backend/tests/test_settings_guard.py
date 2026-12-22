@@ -11,6 +11,7 @@ from src.settings_guard import (
     GuardInputs,
     StartupConfigError,
     collect_violations,
+    database_port_problem,
     enforce_startup_rules,
 )
 
@@ -90,3 +91,26 @@ def test_order_checker_login_needs_both_address_and_key(half, env):
     assert any("OC_INTERNAL_URL" in p for p in problems)
     both = replace(GOOD, oc_internal_url="http://oc-internal:8001", oc_service_key="ocs_1.x")
     assert collect_violations(GuardInputs(env, both)) == []
+
+
+@pytest.mark.parametrize("env", ["development", "production"])
+def test_database_url_to_the_host_port_inside_compose_is_refused(env):
+    """Deploy 2026-12-22: DATABASE_URL said db:5433 (DB_PORT), but the db container listens on
+    5432 inside the network; the server retried "connection refused" instead of saying why."""
+    bad = replace(GOOD, database_url="postgresql+psycopg://u:p@db:5433/routers")
+    problems = collect_violations(GuardInputs(env, bad))
+    assert len(problems) == 1 and "db:5432" in problems[0] and "DB_PORT" in problems[0]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql+psycopg://u:p@db:5432/routers",
+        "postgresql+psycopg://u:p@db/routers",
+        "postgresql+psycopg://u:p@192.168.1.10:5433/routers",
+        "postgresql+psycopg://u:p@localhost:55432/routers_test",
+        "not a url",
+    ],
+)
+def test_other_database_urls_pass_the_port_rule(url):
+    assert database_port_problem(url) is None

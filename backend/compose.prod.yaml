@@ -9,6 +9,9 @@
 #
 # Required files (one value per file, chmod 600, never committed):
 #   .secrets/database_url     postgresql+psycopg://routers_app:<app_password>@db:5432/routers
+#                             always db:5432 (the port inside the network); DB_PORT in .env only
+#                             changes the published host port. The server and migrations refuse
+#                             db:<other port>.
 #   .secrets/admin_password   long random admin password
 #   .secrets/secret_key       at least 32 random bytes (token signing)
 #   .secrets/postgres_password, .secrets/app_password   (as for compose.yaml)
