@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
-import { api, token } from '../api'
+import { api } from '../api'
+import { WsClient, wsUrl, type LiveMessage, type WsState } from '../api/ws'
+import { useSession } from './session'
 import type { Device, Flag, LastHeartbeat, LastPoint, Shift } from '../types'
 
 // Live state: the overview (devices, their open shift, open flags) kept current by the
@@ -17,47 +19,47 @@ export const useLive = defineStore('live', {
     flags: [] as Flag[],
     alerts: [] as Alert[],
     connected: false,
+    wsState: 'offline' as WsState,
     tick: Date.now(),
     trails: {} as Record<number, [number, number][]>,
+    /** The last phone that used its enrollment code (the enrollment dialog closes on it). */
+    enrolled: null as { id: number; name: string; at: number } | null,
     version: 0, // bumps on every live change, for watchers
   }),
   actions: {
     async load() {
-      const ov = await api<{ devices: Device[]; open_flags: Flag[] }>('/api/admin/overview')
+      const ov = await api().get<{ devices: Device[]; open_flags: Flag[] }>('/api/admin/overview')
       this.devices = ov.devices
       this.flags = ov.open_flags
       this.version++
     },
     start() {
       void this.load()
-      this.connect()
+      const session = useSession()
+      socket ??= new WsClient({
+        token: () => session.token,
+        open: (url) => new WebSocket(url),
+        url: (t) => wsUrl(location, t),
+        refresh: () => session.refresh(),
+        onMessage: (m) => this.onMessage(m),
+        onState: (state) => {
+          this.wsState = state
+          this.connected = state === 'connected'
+        },
+      })
+      socket.start()
       clock ??= window.setInterval(() => {
         this.tick = Date.now()
       }, 15_000)
       reload ??= window.setInterval(() => void this.load(), 60_000)
     },
     stop() {
-      socket?.close()
-      socket = null
+      socket?.stop()
       if (clock) window.clearInterval(clock)
       if (reload) window.clearInterval(reload)
       clock = reload = null
     },
-    connect() {
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-      const ws = new WebSocket(`${proto}://${location.host}/api/admin/ws?token=${encodeURIComponent(token() ?? '')}`)
-      socket = ws
-      ws.onopen = () => {
-        this.connected = true
-      }
-      ws.onclose = () => {
-        this.connected = false
-        if (socket === ws) window.setTimeout(() => this.connect(), 3000)
-      }
-      ws.onmessage = (e) => this.onMessage(JSON.parse(e.data))
-      ping ??= window.setInterval(() => socket?.readyState === 1 && socket.send('ping'), 30_000)
-    },
-    onMessage(m: Record<string, unknown>) {
+    onMessage(m: LiveMessage) {
       const type = m.type as string
       if (type === 'position') {
         const d = this.devices.find((x) => x.id === m.device_id)
@@ -92,6 +94,9 @@ export const useLive = defineStore('live', {
           d.stale = true
           this.alerts.unshift({ at: new Date().toISOString(), text: `${d.name}: no contact since ${new Date(m.last_seen_at as string).toLocaleTimeString()}`, severity: 'warn' })
         }
+      } else if (type === 'device_enrolled') {
+        const d = m.device as { id: number; name: string }
+        this.enrolled = { id: d.id, name: d.name, at: Date.now() }
       } else if (type === 'shift') {
         const s = m.shift as Shift
         const d = this.devices.find((x) => x.id === s.device_id)
@@ -104,7 +109,6 @@ export const useLive = defineStore('live', {
   },
 })
 
-let socket: WebSocket | null = null
+let socket: WsClient | null = null
 let clock: number | null = null
 let reload: number | null = null
-let ping: number | null = null

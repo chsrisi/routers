@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Camera sheet (QR_ENROLLMENT_SPEC §4.4) -->
+    <string name="action_close">Tutup</string>
+    <string name="camera_torch">Senter</string>
+    <string name="camera_point_at_qr">Arahkan kamera ke QR di konsol</string>
+    <string name="camera_why">Routers memakai kamera hanya untuk membaca QR yang menghubungkan ponsel ini.</string>
+    <string name="camera_allow">Izinkan kamera</string>
+    <string name="camera_denied">Kamera tidak diizinkan. Aktifkan di pengaturan aplikasi, atau ketik kodenya.</string>
+    <string name="camera_open_settings">Buka pengaturan</string>
+    <string name="camera_not_routers">Bukan kode Routers. Pindai QR di Perangkat → Hubungkan ponsel.</string>
+
+    <!-- Setup card -->
+    <string name="setup_title">Hubungkan ponsel ini</string>
+    <string name="setup_intro">Di konsol, buka Perangkat → Hubungkan ponsel lalu pindai QR-nya.</string>
+    <string name="setup_scan">Pindai QR</string>
+    <string name="setup_enter_code">Ketik kode</string>
+    <string name="setup_enter_key">Ketik kunci</string>
+    <string name="setup_server">Server, mis. http://192.168.1.10:8090</string>
+    <string name="setup_code">Kode, mis. ABCD-1234</string>
+    <string name="setup_key">Kunci perangkat rt_…</string>
+    <string name="setup_connect">Hubungkan</string>
+    <string name="setup_connecting">Menghubungkan…</string>
+    <string name="setup_failed">Gagal: %1$s</string>
+    <string name="setup_bad_code">Itu bukan kode. Kode berisi 8 huruf dan angka, mis. ABCD-1234.</string>
+    <string name="setup_code_refused">Kode ini tidak dikenal, sudah dipakai, atau kedaluwarsa. Minta kode baru di konsol.</string>
+    <string name="setup_too_many">Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.</string>
+    <string name="setup_device_disabled">Ponsel ini dinonaktifkan di konsol.</string>
+
+    <!-- Connection card -->
+    <string name="connect_again">Hubungkan ulang…</string>
+    <string name="connect_again_title">Hubungkan ulang ponsel ini?</string>
+    <string name="connect_again_text">Ponsel ini berhenti mengirim sampai dihubungkan lagi dengan QR atau kunci baru dari konsol.</string>
+    <string name="action_cancel">Batal</string>
+
+    <!-- Pembaruan aplikasi (langkah 4) -->
+    <string name="update_available">Pembaruan tersedia: Routers %1$s</string>
+    <string name="update_after_shift">Pembaruan %1$s sudah siap. Ditawarkan setelah shift selesai.</string>
+    <string name="update_required">Pembaruan wajib</string>
+    <string name="update_installed">Aplikasi ini (%1$s) terlalu lama untuk server. Perbarui untuk melanjutkan.</string>
+    <string name="update_downloading">Mengunduh %1$s…</string>
+    <string name="update_installing">Memasang %1$s… Konfirmasi saat Android bertanya.</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_up_to_date">Aplikasi sudah versi terbaru.</string>
+    <string name="update_unreachable">Pembaruan diperiksa lewat Wi-Fi kantor. Sekarang tidak terjangkau.</string>
+    <string name="update_permission">Izinkan Routers memasang pembaruan (Pengaturan dibuka), lalu ketuk Coba lagi.</string>
+    <string name="update_download_failed">Unduhan gagal</string>
+    <string name="update_install_failed">Pembaruan tidak terpasang</string>
+    <string name="update_reject_hash">Unduhan rusak. Coba lagi.</string>
+    <string name="update_reject_unreadable">Unduhan bukan aplikasi yang bisa dibaca Android.</string>
+    <string name="update_reject_package">Unduhan adalah aplikasi lain. Beri tahu administrator.</string>
+    <string name="update_reject_signer">Unduhan tidak ditandatangani dengan kunci Routers. Beri tahu administrator.</string>
+    <string name="update_reject_not_newer">Unduhan tidak lebih baru dari aplikasi ini.</string>
+    <string name="action_update">Perbarui</string>
+    <string name="action_later">Nanti</string>
+    <string name="action_try_again">Coba lagi</string>
+    <string name="action_check_updates">Periksa pembaruan</string>
+</resources>

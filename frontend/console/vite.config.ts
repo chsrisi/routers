@@ -12,5 +12,5 @@ export default defineConfig({
   plugins: [vue()],
   define: { __CONSOLE_VERSION__: JSON.stringify(version) },
   server: { proxy: { '/api': { target: backend, ws: true } } },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', setupFiles: ['src/test-setup.ts'] },
 })

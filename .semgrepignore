@@ -1,0 +1,15 @@
+# Semgrep ignores (as in order-checker). Generated code, build output and lockfiles.
+node_modules/
+**/build/
+**/dist/
+**/.gradle/
+**/.venv/
+frontend/console/src/api/schema.d.ts
+backend/openapi/
+*.lock
+package-lock.json
+# Test code and history: SAST findings there are noise (fixtures, raw SQL in test setup).
+backend/tests/
+**/*.test.ts
+docs/archive/
+ref/

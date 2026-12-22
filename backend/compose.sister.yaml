@@ -1,0 +1,41 @@
+# Shared internal network with order-checker (opt-in; UNIFIED_LOGIN_SPEC §5 and §10, plan T2.3).
+# Routers' server reaches order-checker's internal container (`oc-internal:8001`: the login
+# handoff and introspection, later routes) over it. Order-checker's main server, both databases
+# and both Redis/console containers stay off it.
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml [-f compose.tunnel.yaml] -f compose.sister.yaml up -d
+#
+# The network is created ONCE by the maintainer, by hand, before either stack uses it; neither
+# stack creates it (external), and `--internal` gives it no route out:
+#
+#   docker network create --internal sister-internal
+#
+# Only `server` joins. It keeps its default network (database) and, with the tunnel override,
+# the `tunnel` network. No port is published here. The network is not a gate on its own: every
+# call over it carries a service key.
+#
+# Login through order-checker (plan T2.4): OC_INTERNAL_URL below, and routers' service key
+# `ocs_<id>.<secret>` (issued by order-checker's CLI) in a file, never in .env:
+#   .secrets/oc_service_key      one line; readable by the image's UID 65532 (`mode:` is not
+#                                applied without Swarm), like the tunnel's files
+# Check the key before (re)starting: ten refused keys a minute lock routers out of order-checker
+# for 5 minutes. Without this file, routers' own login is the only one.
+
+services:
+  server:
+    environment:
+      - OC_INTERNAL_URL=${OC_INTERNAL_URL:-http://oc-internal:8001}
+    secrets:
+      - source: oc_service_key
+        mode: 444
+    networks:
+      default:
+      sister-internal:
+
+networks:
+  sister-internal:
+    external: true
+
+secrets:
+  oc_service_key:
+    file: ./.secrets/oc_service_key

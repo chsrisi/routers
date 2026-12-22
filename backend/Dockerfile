@@ -5,7 +5,7 @@ ARG PYTHON_VERSION=3.14.4
 ARG UV_VERSION=0.13.10
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 
-FROM python:${PYTHON_VERSION}-slim AS base
+FROM docker.io/library/python:${PYTHON_VERSION}-slim AS base
 
 # Prevents Python from writing pyc files.
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -28,8 +28,8 @@ RUN adduser \
     --uid "${UID}" \
     appuser
 
-# Ensure appuser owns /app and pre-create storage directories for keys and logs
-RUN mkdir -p /app/data/photos && chown -R appuser:appuser /app
+# Ensure appuser owns /app and pre-create the photo and log directories
+RUN mkdir -p /app/data/photos /app/data/releases/app /app/logs && chown -R appuser:appuser /app
 
 
 # Dependencies straight from pyproject.toml with uv: --locked refuses a uv.lock that is out of

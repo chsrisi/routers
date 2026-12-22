@@ -27,11 +27,11 @@ async function enableNotifications() {
 }
 
 async function loadStatic() {
-  places.value = await api<Place[]>('/api/admin/places')
-  routes.value = await api<Route[]>('/api/admin/routes')
+  places.value = await api().get<Place[]>('/api/admin/places')
+  routes.value = await api().get<Route[]>('/api/admin/routes')
   for (const d of live.devices) {
     if (d.open_shift) {
-      const t = await api<{ points: TrackPoint[] }>(`/api/admin/shifts/${d.open_shift.id}/track`)
+      const t = await api().get<{ points: TrackPoint[] }>(`/api/admin/shifts/${d.open_shift.id}/track`)
       tracks.value[d.id] = t.points.filter((p) => !p.accuracy || p.accuracy <= 60).map((p) => [p.lat, p.lng])
     }
   }

@@ -81,11 +81,27 @@ export interface RouteStop {
   lat: number
   lng: number
   radius_m: number
+  external_id?: string | null
+}
+export interface Leg {
+  distance_m: number
+  duration_s: number
+}
+/** The length and drive time of a route (`provider: 'straight'` is an estimate). */
+export interface RoutePlan {
+  provider: string
+  legs: Leg[]
+  distance_m: number
+  duration_s: number
 }
 export interface Route {
   id: number
   name: string
+  /** `local`: made here; `oc`: from order-checker, read-only here. */
+  source: 'local' | 'oc'
+  external_id: string | null
   stops: RouteStop[]
+  plan: RoutePlan
 }
 export interface Stop {
   start: string

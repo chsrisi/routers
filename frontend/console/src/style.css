@@ -1,6 +1,8 @@
-body { margin: 0; font-family: system-ui, sans-serif; background: #f5f6f8; }
+body { margin: 0; font-family: system-ui, sans-serif; }
 .rt-num span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
   border-radius: 50%; background: #18a058; color: #fff; font: 600 12px system-ui; border: 2px solid #fff; }
+.rt-num.selected span { width: 28px; height: 28px; font-size: 14px; }
+.leaflet-marker-draggable.rt-num span { cursor: grab; }
 .rt-van { font-size: 26px; line-height: 30px; text-align: center; filter: drop-shadow(0 1px 2px #0008); }
 .rt-van.stale { filter: grayscale(1) opacity(.6); }
 .rt-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }

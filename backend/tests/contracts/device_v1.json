@@ -1,0 +1,339 @@
+{
+  "http": {
+    "GET /api/device/app/apk/{version_code}": {
+      "params": {
+        "version_code": {
+          "in": "path",
+          "nullable": false,
+          "required": true,
+          "type": "integer"
+        }
+      },
+      "request": null,
+      "response": null,
+      "success_200": true
+    },
+    "GET /api/device/app/latest": {
+      "params": {},
+      "request": null,
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
+    "GET /api/device/today": {
+      "params": {},
+      "request": null,
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
+    "POST /api/device/enroll": {
+      "params": {},
+      "request": {
+        "nullable": false,
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "nullable": false,
+            "required": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
+    "POST /api/device/ingest": {
+      "params": {},
+      "request": {
+        "nullable": false,
+        "properties": {
+          "events": {
+            "items": {
+              "nullable": false,
+              "properties": {
+                "client_id": {
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                },
+                "detail": {
+                  "nullable": false,
+                  "required": false,
+                  "type": "object"
+                },
+                "kind": {
+                  "maxLength": 30,
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                },
+                "t": {
+                  "format": "date-time",
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "nullable": false,
+            "required": false,
+            "type": "array"
+          },
+          "heartbeats": {
+            "items": {
+              "nullable": false,
+              "properties": {
+                "airplane": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "boolean"
+                },
+                "app_version": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "string"
+                },
+                "battery": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "integer"
+                },
+                "charging": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "boolean"
+                },
+                "client_id": {
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                },
+                "gps_enabled": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "boolean"
+                },
+                "last_fix_age_s": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "integer"
+                },
+                "location_permission": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "string"
+                },
+                "network": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "string"
+                },
+                "pending": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "integer"
+                },
+                "t": {
+                  "format": "date-time",
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                },
+                "uptime_s": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "nullable": false,
+            "required": false,
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "nullable": false,
+              "properties": {
+                "accuracy": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "number"
+                },
+                "altitude": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "number"
+                },
+                "bearing": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "number"
+                },
+                "client_id": {
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                },
+                "is_mock": {
+                  "nullable": false,
+                  "required": false,
+                  "type": "boolean"
+                },
+                "lat": {
+                  "nullable": false,
+                  "required": true,
+                  "type": "number"
+                },
+                "lng": {
+                  "nullable": false,
+                  "required": true,
+                  "type": "number"
+                },
+                "provider": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "string"
+                },
+                "speed": {
+                  "nullable": true,
+                  "required": false,
+                  "type": "number"
+                },
+                "t": {
+                  "format": "date-time",
+                  "nullable": false,
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "nullable": false,
+            "required": false,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
+    "POST /api/device/photos": {
+      "params": {},
+      "request": {
+        "nullable": false,
+        "properties": {
+          "client_id": {
+            "nullable": false,
+            "required": true,
+            "type": "string"
+          },
+          "file": {
+            "format": "binary",
+            "nullable": false,
+            "required": true,
+            "type": "string"
+          },
+          "kind": {
+            "nullable": false,
+            "pattern": "^(start_odo|start_fuel|end_odo|end_fuel|proof)$",
+            "required": true,
+            "type": "string"
+          },
+          "lat": {
+            "nullable": true,
+            "required": false,
+            "type": "number"
+          },
+          "lng": {
+            "nullable": true,
+            "required": false,
+            "type": "number"
+          },
+          "t": {
+            "format": "date-time",
+            "nullable": false,
+            "required": true,
+            "type": "string"
+          },
+          "value": {
+            "nullable": true,
+            "required": false,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
+    "POST /api/device/shift/end": {
+      "params": {},
+      "request": {
+        "nullable": false,
+        "properties": {
+          "auto": {
+            "nullable": false,
+            "required": false,
+            "type": "boolean"
+          },
+          "ended_at": {
+            "format": "date-time",
+            "nullable": true,
+            "required": false,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
+    "POST /api/device/shift/start": {
+      "params": {},
+      "request": {
+        "nullable": false,
+        "properties": {
+          "auto": {
+            "nullable": false,
+            "required": false,
+            "type": "boolean"
+          },
+          "started_at": {
+            "format": "date-time",
+            "nullable": true,
+            "required": false,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    }
+  },
+  "ws_items": {}
+}

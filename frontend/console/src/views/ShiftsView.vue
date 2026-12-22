@@ -12,7 +12,7 @@ const day = (ms: number) => new Date(ms).toLocaleDateString('sv-SE')
 
 async function load() {
   const q = range.value ? `?day_from=${day(range.value[0])}&day_to=${day(range.value[1])}` : ''
-  shifts.value = await api<Shift[]>(`/api/admin/shifts${q}`)
+  shifts.value = await api().get<Shift[]>(`/api/admin/shifts${q}`)
 }
 onMounted(load)
 

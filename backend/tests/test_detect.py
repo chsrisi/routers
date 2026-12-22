@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
-from src.services import detect
-from src.services.detect import HB, P, Area, Ev, ShiftInput
+from src.domain import detect
+from src.domain.detect import HB, P, Area, Ev, ShiftInput
 
 T0 = datetime(2026, 12, 20, 1, 0, tzinfo=UTC)  # 08:00 WIB
 DEPOT = Area(1, "Depot warehouse", -6.2000, 106.8000, 100, "depot", watched=True, max_dwell_min=20)

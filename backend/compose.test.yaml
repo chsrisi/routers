@@ -1,0 +1,28 @@
+# Test stack (as in order-checker): the full pytest suite against a throwaway PostGIS.
+#
+#   docker compose -f compose.yaml -f compose.test.yaml run --build --rm tests
+services:
+  test-postgres:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: routers_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d routers_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      APP_ENV: development
+      TEST_DATABASE_URL: "postgresql+psycopg://postgres:test@test-postgres:5432/routers_test"
+      LOG_FORMAT: text
+    depends_on:
+      test-postgres:
+        condition: service_healthy
