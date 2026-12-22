@@ -14,7 +14,9 @@ backend           FastAPI + SQLAlchemy + Alembic           ─┴─ PostgreSQL 
 `backend/compose.yaml`: `db` (postgis/postgis, `init-scripts/20_routers.sql` creates the app role
 `routers_app`), `server` (backend; settings from `.env`, sensitive ones as file secrets),
 `console` (the `frontend/web` image, port `WEB_PORT` 8090, proxies `/api` incl. WebSocket).
-Overrides: `compose.prod.yaml` (APP_ENV=production, secrets from `.secrets/` files, no DB port),
+All three publish on `0.0.0.0`, production too: console 8090, server `SERVER_PORT` 8091,
+PostgreSQL `DB_PORT` 5433 (KNOWN_LIMITATIONS #18).
+Overrides: `compose.prod.yaml` (APP_ENV=production, secrets from `.secrets/` files),
 `compose.test.yaml` (the test suite), `compose.tunnel.yaml` (Cloudflare tunnel, not in use). The
 phone's server address is the console's address.
 

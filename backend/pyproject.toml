@@ -1,6 +1,6 @@
 [project]
 name = "routers-backend"
-version = "0.2.0"
+version = "0.2.1"
 description = "Routers: van GPS tracking, telemetry and route checks (internal)"
 readme = "README.md"
 requires-python = ">=3.14"

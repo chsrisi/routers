@@ -42,9 +42,11 @@ override is `backend/compose.tunnel.yaml`; its header is the reference:
   application next to the old one; put the new id and secret on the server and restart; wait
   until every phone has synced (`/today` hands the new token over: a phone's "last seen" after the
   restart); then remove the old token from the application and delete it.
-- The `tunnel` network has fixed addresses (server .2, console .3, cloudflared .6 of
-  `TUNNEL_SUBNET`, default `10.254.253.0/29`, which does not overlap order-checker's
-  `10.254.254.0/29`). The server trusts `X-Forwarded-For` only from cloudflared's address.
+- The only public hostname is the console; the server has none and stays off the `tunnel`
+  network, so cloudflared can't reach it directly. The `tunnel` network has fixed addresses
+  (console .3, cloudflared .6 of `TUNNEL_SUBNET`, default `10.254.253.0/29`, which does not
+  overlap order-checker's `10.254.254.0/29`). The server sees nginx's address
+  (KNOWN_LIMITATIONS #17).
 - Checked by `backend/tests/test_compose_overrides.py`.
 
 ## Shared network with order-checker

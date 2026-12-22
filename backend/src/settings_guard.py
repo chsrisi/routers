@@ -10,14 +10,37 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
 from src import config
 from src.config import Settings, settings
 
 logger = logging.getLogger("routers.settings_guard")
 
+DB_SERVICE = "db"
+DB_CONTAINER_PORT = 5432
+
 PLACEHOLDER_PASSWORDS = {"", "admin", "change-me", "replace-with-a-long-random-password"}
 PLACEHOLDER_SECRET_KEYS = {"", "change-me", config.DEV_SECRET_KEY}
 MIN_SECRET_KEY_LENGTH = 32
+
+
+def database_port_problem(url: str) -> str | None:
+    """The compose `db` service listens on 5432 inside the network whatever DB_PORT says: DB_PORT
+    only sets the published host port. A URL to db:<DB_PORT> is refused at once instead of
+    retrying a connection that can never work."""
+    try:
+        parsed = make_url(url)
+    except ArgumentError:
+        return None
+    if parsed.host == DB_SERVICE and parsed.port not in (None, DB_CONTAINER_PORT):
+        return (
+            f"DATABASE_URL points at {DB_SERVICE}:{parsed.port}; inside compose PostgreSQL "
+            f"listens on {DB_CONTAINER_PORT} (use {DB_SERVICE}:{DB_CONTAINER_PORT}). "
+            "DB_PORT in .env only sets the host port"
+        )
+    return None
 
 
 @dataclass(frozen=True)
@@ -41,6 +64,8 @@ def collect_violations(cfg: GuardInputs) -> list[str]:
         problems.append("OPS_START must be before OPS_END (one operations day)")
     if bool(s.oc_internal_url) != bool(s.oc_service_key):
         problems.append("OC_INTERNAL_URL and OC_SERVICE_KEY go together (order-checker login)")
+    if port_problem := database_port_problem(s.database_url):
+        problems.append(port_problem)
     if not cfg.production_rules:
         return problems
     if s.admin_password.strip() in PLACEHOLDER_PASSWORDS:

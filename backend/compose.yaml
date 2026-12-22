@@ -9,6 +9,10 @@
 # The console (and the phone's server address) is http://<host>:${WEB_PORT:-8090}. Production adds
 # compose.prod.yaml (docs/OPERATIONS.md); the Cloudflare tunnel compose.tunnel.yaml (Q12).
 #
+# Published on every host address (0.0.0.0), in production too: the console on WEB_PORT (8090),
+# the server directly on SERVER_PORT (8091; order-checker's server has 8000) and PostgreSQL on
+# DB_PORT (5433; order-checker's database has 5432). The tunnel reaches only the console.
+#
 # The project name is pinned. Order-checker's stack also runs from a folder named backend/ on the
 # same server (Q12), and Compose names a project after its folder: without this line both would
 # be the project "backend" and share volumes (backend_db-data). Never change it on a deployed
@@ -23,6 +27,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    ports:
+      - "0.0.0.0:${SERVER_PORT:-8091}:8000"
     env_file:
       - path: "${ENV_FILE:-.env}"
         required: false
@@ -58,7 +64,7 @@ services:
       # One file, not the whole folder: the image's own 10_postgis.sh must stay in place.
       - ./init-scripts/20_routers.sql:/docker-entrypoint-initdb.d/20_routers.sql:ro
     ports:
-      - "${DB_PORT:-55433}:5432"
+      - "0.0.0.0:${DB_PORT:-5433}:5432"
     secrets:
       - postgres_password
       - app_password
@@ -85,7 +91,7 @@ services:
     container_name: ${CONSOLE_CONTAINER_NAME:-routers-console-1}
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-8090}:80"
+      - "0.0.0.0:${WEB_PORT:-8090}:80"
     environment:
       - BACKEND_HOST=${BACKEND_HOST:-server}
       - BACKEND_PORT=${BACKEND_PORT:-8000}
