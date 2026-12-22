@@ -16,15 +16,16 @@ for the deployment; items that are still open live in `TODO.md` §1.
 - [ ] Project name: `docker compose ls` shows `routers` next to order-checker's project; the
       volumes are `routers_db-data` and `routers_photos` (`compose.yaml` pins `name: routers`).
 - [ ] `backend/.env` from `.env.production.example` (`APP_ENV=production`, `OPS_TZ`,
-      `OPS_START`, `OPS_END`, `WEB_PORT`). `WEB_PORT` free on the host (order-checker uses 8000
-      and its own web port).
+      `OPS_START`, `OPS_END`, `WEB_PORT`, `SERVER_PORT`, `DB_PORT`). The three ports (default
+      8090, 8091, 5433) free on the host (order-checker uses 8000, 5432 and its own web port).
 - [ ] Secret files in `backend/.secrets/` (chmod 700, files 600): `postgres_password`,
       `app_password`, `database_url` (with the app password), `admin_password`, `secret_key` (≥ 32
       random bytes). Never in `.env`.
 - [ ] Start: `docker compose -f compose.yaml -f compose.prod.yaml up -d --build`. The startup
       guard passes (no "refusing to start" in `docker compose logs server`); migrations ran.
-- [ ] No database port published (`docker compose ps`), the console answers on
-      `http://<LAN address>:WEB_PORT`, login works.
+- [ ] `docker compose ps` shows `0.0.0.0:8090`, `0.0.0.0:8091` and `0.0.0.0:5433`; the console
+      answers on `http://<LAN address>:WEB_PORT`, login works;
+      `curl http://<LAN address>:SERVER_PORT/healthz` answers.
 
 **Domain (Cloudflare tunnel; the phone works through it, E7)**
 
@@ -40,7 +41,8 @@ for the deployment; items that are still open live in `TODO.md` §1.
       `.secrets/device_access_client_secret`; `PUBLIC_ADDRESS=https://<routers hostname>`.
 - [ ] `TUNNEL_SUBNET` free on the host and not order-checker's `10.254.254.0/29` (default
       `10.254.253.0/29`); start with `-f compose.tunnel.yaml` as a third file.
-- [ ] The console through the hostname asks for the PIN; the server log shows the visitor's IP.
+- [ ] The console through the hostname asks for the PIN; the server log shows nginx's
+      address (KNOWN_LIMITATIONS #17).
 - [ ] Without the token, `curl https://<routers hostname>/api/device/today` is stopped by Access;
       with `-H "CF-Access-Client-Id: …" -H "CF-Access-Client-Secret: …"` it reaches the server
       (401 without a device key). `POST /api/device/enroll` reaches the server without either.

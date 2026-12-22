@@ -3,7 +3,8 @@
 #   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
 #
 # - APP_ENV=production: startup refuses unsafe configuration (src/settings_guard.py).
-# - PostgreSQL is reachable only on the internal compose network.
+# - Ports as in compose.yaml (0.0.0.0: console WEB_PORT, server SERVER_PORT, PostgreSQL DB_PORT).
+#   PostgreSQL faces the LAN: its passwords are the long random ones in .secrets/.
 # - Sensitive values come from files in ./.secrets/ (never from .env).
 #
 # Required files (one value per file, chmod 600, never committed):
@@ -21,7 +22,6 @@ services:
 
   db:
     restart: unless-stopped
-    ports: !reset []
 
   console:
     restart: unless-stopped

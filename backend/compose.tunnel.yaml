@@ -5,8 +5,8 @@
 #
 #   docker compose -f compose.yaml -f compose.prod.yaml -f compose.tunnel.yaml up -d
 #
-# Outbound only: no host port is published for cloudflared, and the LAN port WEB_PORT stays as
-# it is. The tunnel is remotely managed: its public hostname is set in the Cloudflare dashboard
+# Outbound only: no host port is published for cloudflared, and the LAN ports stay as they are.
+# The tunnel is remotely managed: its public hostname is set in the Cloudflare dashboard
 # (Zero Trust → Networks → Tunnels → routers → Public hostnames), pointing at the console service
 # on this network (the console's nginx forwards /api/ to the server):
 #
@@ -34,27 +34,22 @@
 # applied. The image runs as UID 65532, so hand the token to that UID:
 #   sudo chown 65532:65532 .secrets/cloudflared_token && sudo chmod 400 .secrets/cloudflared_token
 #
-# Client IPs: Uvicorn applies X-Forwarded-For only from addresses in FORWARDED_ALLOW_IPS (its
-# default is 127.0.0.1). The server trusts exactly one address, cloudflared's, fixed on the
-# `tunnel` network below; never the subnet or `*` (a LAN request could then choose its own IP).
-# Requests through the console (nginx) still log nginx's address. Every member has a fixed
-# address, so nothing is left to Docker's allocator (order-checker lost cloudflared's address to
-# a dynamic member once): server .2, console .3, cloudflared .6. Change TUNNEL_SUBNET and the
-# three addresses together in .env, only if the subnet clashes; never the gateway (.1).
+# Only the console and cloudflared are on the `tunnel` network: the server has no public hostname
+# of its own, so cloudflared cannot reach it (or its LAN-only app-update routes) directly.
+# Client IPs: everything the server gets comes through the console's nginx, so the server sees
+# nginx's address (KNOWN_LIMITATIONS #17). Fixed addresses, nothing left to Docker's allocator
+# (order-checker lost cloudflared's address to a dynamic member once): console .3, cloudflared .6;
+# nginx refuses the app-update routes from cloudflared's. Change TUNNEL_SUBNET and both addresses
+# together in .env, only if the subnet clashes; never the gateway (.1).
 #
 # Image: pinned (the same version as order-checker's). Bump on purpose.
 
 services:
   server:
-    environment:
-      - FORWARDED_ALLOW_IPS=${TUNNEL_CLOUDFLARED_IP:-10.254.253.6}
+    # Not on the `tunnel` network: no public hostname points at it. It only needs the secret.
     secrets:
       - source: device_access_client_secret
         mode: 444
-    networks:
-      default:
-      tunnel:
-        ipv4_address: ${TUNNEL_SERVER_IP:-10.254.253.2}
 
   console:
     environment:

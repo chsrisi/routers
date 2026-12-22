@@ -55,8 +55,18 @@ def test_production_reads_sensitive_values_from_files():
     assert "APP_ENV=production" in env
 
 
-def test_production_publishes_no_database_port():
-    assert _load("compose.prod.yaml")["services"]["db"]["ports"] == []
+def test_ports_are_published_on_every_address():
+    """Console, server and PostgreSQL face the LAN on 0.0.0.0, clear of order-checker's 8000 and
+    5432 on the same server (Q12)."""
+    services = _load("compose.yaml")["services"]
+    assert services["console"]["ports"] == ["0.0.0.0:${WEB_PORT:-8090}:80"]
+    assert services["server"]["ports"] == ["0.0.0.0:${SERVER_PORT:-8091}:8000"]
+    assert services["db"]["ports"] == ["0.0.0.0:${DB_PORT:-5433}:5432"]
+
+
+def test_production_keeps_the_published_ports():
+    for service in _load("compose.prod.yaml")["services"].values():
+        assert "ports" not in service
 
 
 def test_postgis_init_script_is_mounted_alone():
@@ -91,7 +101,7 @@ def test_project_name_is_pinned():
 # ---- client IPs behind the tunnel (docs/OPERATIONS.md "Domain access"), as order-checker ----
 
 ORDER_CHECKER_TUNNEL = ipaddress.ip_network("10.254.254.0/29")
-MEMBERS = ("server", "console", "cloudflared")
+MEMBERS = ("console", "cloudflared")
 
 
 def _default(value: str) -> str:
@@ -107,12 +117,13 @@ def _address(compose: dict, service: str) -> ipaddress.IPv4Address | ipaddress.I
     )
 
 
-def test_server_trusts_forwarded_headers_only_from_cloudflared():
-    compose = _load("compose.tunnel.yaml")
-    env = dict(e.split("=", 1) for e in compose["services"]["server"]["environment"])
-    trusted = env["FORWARDED_ALLOW_IPS"]
-    assert trusted == compose["services"]["cloudflared"]["networks"]["tunnel"]["ipv4_address"]
-    assert "*" not in trusted and "/" not in trusted and "," not in trusted
+def test_server_stays_off_the_tunnel_network():
+    """The tunnel's only public hostname is the console: cloudflared must not reach the server
+    directly (it would skip nginx's refusal of the LAN-only app-update routes), and with no
+    direct peer the server trusts no forwarded headers."""
+    server = _load("compose.tunnel.yaml")["services"]["server"]
+    assert "networks" not in server
+    assert not any(e.startswith("FORWARDED_ALLOW_IPS=") for e in server.get("environment", []))
 
 
 def test_every_tunnel_member_has_its_own_fixed_address():
@@ -122,7 +133,7 @@ def test_every_tunnel_member_has_its_own_fixed_address():
     hosts = list(subnet.hosts())
     addresses = {s: _address(compose, s) for s in MEMBERS}
     assert "ip_range" not in config
-    assert addresses == {"server": hosts[1], "console": hosts[2], "cloudflared": hosts[-1]}
+    assert addresses == {"console": hosts[2], "cloudflared": hosts[-1]}
     assert set(compose["services"]["cloudflared"]["networks"]) == {"tunnel"}
     for name, service in compose["services"].items():
         if "tunnel" in (service.get("networks") or {}):
