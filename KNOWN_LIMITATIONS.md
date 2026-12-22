@@ -64,3 +64,12 @@
     phone isn't a managed device). An optional update waits for the end of a shift; a required
     one restarts the app and its tracking (the gap shows as `app_not_running`). An old APK is
     not refused by the server (no 426 gate, backlog O4).
+17. **The server sees nginx's address, not the client's**, for every request through the console
+    (LAN or tunnel). The tunnel reaches only the console, and the server trusts no
+    `X-Forwarded-For`. So login records and the enrollment limiter (#15) count every
+    console-borne client as one address; a phone on `SERVER_PORT` is seen as itself. Trusting
+    nginx's forwarded header would need a fixed console address on the default network.
+18. **Every port faces the LAN** (`0.0.0.0`, production too): console `WEB_PORT` 8090, server
+    `SERVER_PORT` 8091, PostgreSQL `DB_PORT` 5433. PostgreSQL is protected only by its long
+    random passwords in `backend/.secrets/`; the server's direct port skips nginx (its
+    app-update refusal only concerns the tunnel, which can't reach the server).

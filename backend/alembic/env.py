@@ -5,6 +5,12 @@ from sqlalchemy import engine_from_config, pool
 
 from src.config import settings
 from src.models import Base
+from src.settings_guard import database_port_problem
+
+# Migrations run before the server's startup guard (Dockerfile CMD): refuse a URL that can never
+# connect with the reason, not a "connection refused" traceback.
+if problem := database_port_problem(settings.database_url):
+    raise SystemExit(f"Refusing to migrate: {problem}")
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
