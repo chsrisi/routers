@@ -25,7 +25,8 @@ COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 # Default web hosting port and proxy destination
 ENV WEB_PORT=80 \
     BACKEND_HOST=server \
-    BACKEND_PORT=8000
+    BACKEND_PORT=8000 \
+    TUNNEL_PEER=10.254.253.6
 
 EXPOSE 80
 

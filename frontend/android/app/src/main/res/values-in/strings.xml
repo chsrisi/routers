@@ -32,4 +32,27 @@
     <string name="connect_again_title">Hubungkan ulang ponsel ini?</string>
     <string name="connect_again_text">Ponsel ini berhenti mengirim sampai dihubungkan lagi dengan QR atau kunci baru dari konsol.</string>
     <string name="action_cancel">Batal</string>
+
+    <!-- Pembaruan aplikasi (langkah 4) -->
+    <string name="update_available">Pembaruan tersedia: Routers %1$s</string>
+    <string name="update_after_shift">Pembaruan %1$s sudah siap. Ditawarkan setelah shift selesai.</string>
+    <string name="update_required">Pembaruan wajib</string>
+    <string name="update_installed">Aplikasi ini (%1$s) terlalu lama untuk server. Perbarui untuk melanjutkan.</string>
+    <string name="update_downloading">Mengunduh %1$s…</string>
+    <string name="update_installing">Memasang %1$s… Konfirmasi saat Android bertanya.</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_up_to_date">Aplikasi sudah versi terbaru.</string>
+    <string name="update_unreachable">Pembaruan diperiksa lewat Wi-Fi kantor. Sekarang tidak terjangkau.</string>
+    <string name="update_permission">Izinkan Routers memasang pembaruan (Pengaturan dibuka), lalu ketuk Coba lagi.</string>
+    <string name="update_download_failed">Unduhan gagal</string>
+    <string name="update_install_failed">Pembaruan tidak terpasang</string>
+    <string name="update_reject_hash">Unduhan rusak. Coba lagi.</string>
+    <string name="update_reject_unreadable">Unduhan bukan aplikasi yang bisa dibaca Android.</string>
+    <string name="update_reject_package">Unduhan adalah aplikasi lain. Beri tahu administrator.</string>
+    <string name="update_reject_signer">Unduhan tidak ditandatangani dengan kunci Routers. Beri tahu administrator.</string>
+    <string name="update_reject_not_newer">Unduhan tidak lebih baru dari aplikasi ini.</string>
+    <string name="action_update">Perbarui</string>
+    <string name="action_later">Nanti</string>
+    <string name="action_try_again">Coba lagi</string>
+    <string name="action_check_updates">Periksa pembaruan</string>
 </resources>

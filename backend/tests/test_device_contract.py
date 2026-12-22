@@ -24,6 +24,8 @@ DEVICE_OPERATIONS: list[tuple[str, str]] = [
     ("post", "/api/device/ingest"),
     ("post", "/api/device/photos"),
     ("post", "/api/device/enroll"),
+    ("get", "/api/device/app/latest"),  # the updater (plan T4.1)
+    ("get", "/api/device/app/apk/{version_code}"),
 ]
 
 

@@ -73,7 +73,7 @@ treat a TODO item as done unless the maintainer said so.
 ### Working agreement
 
 - Branches: feature branch off `dev` → PR to `dev`; releases as in `docs/RELEASE.md` (release
-  branch → `dev` first, then a `dev` → `master` PR and the tag). Commit locally; push, tag, open
+  branch → `dev` first, then a `dev` → `main` PR and the tag). Commit locally; push, tag, open
   PRs or change GitHub settings only when the maintainer says so.
 - Worktrees are created under `.claude/worktrees/` (for example
   `git worktree add .claude/worktrees/<name> -b <branch> dev`), not beside the checkout.

@@ -11,6 +11,8 @@
   "GET /api/admin/shifts": "console",
   "GET /api/admin/shifts/{shift_id}": "console",
   "GET /api/admin/shifts/{shift_id}/track": "console",
+  "GET /api/device/app/apk/{version_code}": "public",
+  "GET /api/device/app/latest": "public",
   "GET /api/device/today": "device",
   "GET /api/meta": "public",
   "PATCH /api/admin/devices/{device_id}": "admin",

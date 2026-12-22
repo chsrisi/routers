@@ -67,7 +67,13 @@ def test_route_guards_match_the_snapshot():
 
 
 # Device routes without a device key: the phone has none yet (QR_ENROLLMENT_SPEC §5).
-PUBLIC_DEVICE_ROUTES = {"POST /api/device/enroll"}
+# No device key on purpose: enrollment (the code is the gate) and app updates (a phone with a
+# broken key must still update; OTA_UPDATES_SPEC O3).
+PUBLIC_DEVICE_ROUTES = {
+    "POST /api/device/enroll",
+    "GET /api/device/app/latest",
+    "GET /api/device/app/apk/{version_code}",
+}
 
 
 def test_admin_and_device_prefixes_carry_their_guard():

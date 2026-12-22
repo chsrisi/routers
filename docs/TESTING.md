@@ -35,6 +35,16 @@
   rendered like the console's (`DecoderImagesTest`, images from `frontend/android/scripts/
   make_qr_images.cjs`). Live scanning is checked on the real phone only. Debug builds include
   x86_64 for the emulator; release builds ship ARM only.
+- **Robolectric** uses a plain `Application` (`app/src/test/resources/robolectric.properties`):
+  it runs no androidx.startup provider, so `RoutersApp.onCreate` (alarms, WorkManager) would fail
+  there. A phone runs it normally.
+- **App updates on the AVD** (plan T4.2): sign two release builds with a throwaway key
+  (`RT_KEYSTORE_PATH`, `RT_KEYSTORE_PASSWORD`, `RT_KEY_ALIAS`, `RT_KEY_PASSWORD`;
+  `-Prt.versionCode=2` and `3`, `-Prt.releaseServer=http://10.0.2.2:<port>`), run a local backend
+  with `APP_RELEASES_DIR` in a scratch folder, install the first by serial, connect it, publish
+  the second with `scripts.publish_client_release --dir`, then Connection → Check for updates.
+  The release package (`com.bakingholic.routers`) sits beside the debug one (`.debug`). Port 8090
+  may be taken by a local compose stack: pick another.
 - **Commands** (`ANDROID_HOME=$HOME/Android/Sdk`): `./gradlew lintDebug testDebugUnitTest
   assembleDebug`; for the decoder test start the AVD, then install **by serial** (never
   `connectedAndroidTest`, which installs on every attached device, the operations phone

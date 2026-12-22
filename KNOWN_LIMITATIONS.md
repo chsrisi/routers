@@ -59,3 +59,8 @@
     `i18n/`); the app's screens likewise. They move page by page (TODO.md backlog).
 15. **The enrollment limiter lives in process memory** (10 tries a minute per IP): right for one
     server process; several workers would each count on their own (QR_ENROLLMENT_SPEC §4.2).
+16. **App updates need the company Wi-Fi and the driver's tap** (plan step 4): the update routes
+    are refused through the tunnel, and Android asks the driver to confirm every install (the
+    phone isn't a managed device). An optional update waits for the end of a shift; a required
+    one restarts the app and its tracking (the gap shows as `app_not_running`). An old APK is
+    not refused by the server (no 426 gate, backlog O4).

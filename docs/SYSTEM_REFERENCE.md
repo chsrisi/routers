@@ -67,6 +67,11 @@ lockout). "Log out everywhere" ends the sessions of the same user and `source`.
 WebSocket, photo links, the route preview and logout; every other console route answers 403
 `not_admin`. The console hides editing controls for a viewer and shows "Read only".
 
+**App updates** (plan step 4): `scripts.publish_client_release` puts an APK and `latest.json`
+in `APP_RELEASES_DIR` (`services/app_releases.py` rereads it only when it changes);
+`/api/device/app/latest` and `/apk/{version_code}` serve them without a device key, LAN only
+(nginx refuses them from cloudflared). `/today` names the LAN update address.
+
 Every phone item carries a `client_id` UUID: a resent batch is ignored.
 
 ## 3. Shifts

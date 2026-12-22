@@ -1,5 +1,27 @@
 {
   "http": {
+    "GET /api/device/app/apk/{version_code}": {
+      "params": {
+        "version_code": {
+          "in": "path",
+          "nullable": false,
+          "required": true,
+          "type": "integer"
+        }
+      },
+      "request": null,
+      "response": null,
+      "success_200": true
+    },
+    "GET /api/device/app/latest": {
+      "params": {},
+      "request": null,
+      "response": {
+        "nullable": false,
+        "type": "object"
+      },
+      "success_200": true
+    },
     "GET /api/device/today": {
       "params": {},
       "request": null,

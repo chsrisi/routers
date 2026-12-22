@@ -188,3 +188,36 @@ Maintainer: "the rest of step 2 you have the go ahead / the new deps accepted."
 | --- | --- | --- |
 | D1 | httpx at runtime | ✅ accepted (round 5) |
 | T2.4 | Combined acceptance with order-checker's step 24 | 📌 on the server after both releases |
+
+## Round 6 (2026-12-21)
+
+Maintainer, on `OTA_UPDATES_SPEC.md`: "O1 yes, O2 accepted, O3 accepted, side note: installs and
+updates will only work on LAN, so the service token and access is purely for its own operations
+and console. O4 accepted, backlog. O5–O7 accepted." The release waits for OTA updates.
+
+### Decisions
+
+| # | Decision |
+| --- | --- |
+| O1 | A permanent release signing key, generated and backed up by the maintainer before the 0.2.0 app goes on the phone. |
+| O2 | A debug build on the itel is uninstalled once; the release-signed 0.2.0 goes on by cable. |
+| O3 | The update routes need no device key. **Installs and updates work on the LAN only**; Access and the service token are for routers' own operations and the console. |
+| O4 | No 426 gate now (backlog). |
+| O5 | Optional updates only with no shift open; a required one may interrupt and tracking restarts. |
+| O6 | Hourly check, at app start and on "Check for updates"; "Later" hides that release. |
+| O7 | OTA ships in v0.2.0 (plan step 4, before the release). |
+
+### Consequences
+
+- P-9 (plan step 4) answers the O3 side note: the update routes are refused through the tunnel
+  (an Access Block application and nginx), and the app updates from a LAN address
+  (`APP_UPDATE_ADDRESS`, handed out in `/today`).
+- `device_v1.json` grows by the two update routes and `updates_address` in `/today`.
+
+### Open questions
+
+| # | Question | State |
+| --- | --- | --- |
+| O1–O7 | OTA updates | ✅ round 6 |
+| P-9 | LAN-only updates (Access Block + nginx deny, `APP_UPDATE_ADDRESS`) | ❓ working default, the maintainer can veto |
+| O4 | 426 gate for old APKs | 📌 backlog |

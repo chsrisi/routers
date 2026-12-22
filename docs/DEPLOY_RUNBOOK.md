@@ -1,7 +1,7 @@
 # Deploy runbook
 
-> Scaffold (v0.2.0): headings from order-checker's `docs/DEPLOY_RUNBOOK.md`. Routers has not been
-> deployed yet (TODO.md §1).
+> Sections 1–3 are still headings from order-checker's `docs/DEPLOY_RUNBOOK.md`. Routers has not
+> been deployed yet; v0.2.0 is the first deployment (§0 and §4).
 
 ## 0. Go-live checklist (first deployment)
 
@@ -30,10 +30,12 @@ for the deployment; items that are still open live in `TODO.md` §1.
 
 - [ ] A tunnel of routers' own in the dashboard (not order-checker's), its token in
       `.secrets/cloudflared_token` owned by UID 65532 (`compose.tunnel.yaml` header).
-- [ ] The three Access applications **before** the public hostname
+- [ ] The four Access applications **before** the public hostname
       `<routers hostname> → http://console:80` (`compose.tunnel.yaml` header): the hostname
       (e-mail one-time PIN), `/api/device` (Service Auth, service token `routers-phone`),
-      `/api/device/enroll` (Bypass).
+      `/api/device/enroll` (Bypass), `/api/device/app` (Block: app updates are LAN-only).
+- [ ] `APP_UPDATE_ADDRESS` = the server's LAN address, so phones set up through the hostname
+      update on the company Wi-Fi (OPERATIONS "Publishing an app release").
 - [ ] The service token's Client ID as `DEVICE_ACCESS_CLIENT_ID` in `.env`, its secret in
       `.secrets/device_access_client_secret`; `PUBLIC_ADDRESS=https://<routers hostname>`.
 - [ ] `TUNNEL_SUBNET` free on the host and not order-checker's `10.254.254.0/29` (default
@@ -84,8 +86,51 @@ for the deployment; items that are still open live in `TODO.md` §1.
 
 ## 1. When to deploy
 
+Outside operating hours (before OPS_START or after OPS_END), with no shift open. During
+operations only for an urgent fix: a deploy restarts the server, and the phone buffers and resends
+meanwhile, but the live map drops.
+
 ## 2. The window
+
+1. Backup: the database dump and the photos archive (OPERATIONS "Backups").
+2. Deploy the tag (OPERATIONS "Production deployment"); watch the server log until it is ready.
+3. This release's steps in §4.
+4. Smoke test: the console loads and logs in; `GET /api/meta` answers; the live map connects;
+   the phone's next `/today` succeeds (its status in the app).
 
 ## 3. Rollback
 
+Check out the previous tag and deploy it again. If the release added migrations, first downgrade
+to the rollback revision named in its §4 section, with the new release's image still running:
+`docker compose exec server alembic downgrade <revision>`. When the downgrade would lose data,
+restore the backup taken in §2 instead.
+
 ## 4. Release-specific steps
+
+### v0.2.0 (first deployment)
+
+Routers' first release: order-checker's project structure, the route editor (step 1), console
+sessions, the read-only viewer and the login through order-checker (step 2), and QR enrollment of
+the phone, also through the public tunnel (step 3). Run §0 in full.
+
+- **Migrations:** `0001` (initial) → `0002` (route source) → `0003` (sessions) → `0004`
+  (enrollment codes), from an empty database. Rollback revision: none (first deployment; roll
+  back by stopping the stack, the database holds nothing yet).
+- **Secrets and `.env`:** `SECRET_KEY` and `ADMIN_PASSWORD` (the startup rules refuse
+  placeholders); `PUBLIC_ADDRESS`. With the tunnel: `.secrets/cloudflared_token`,
+  `.secrets/device_access_client_secret`, `DEVICE_ACCESS_CLIENT_ID`. With order-checker's login:
+  the `sister-internal` network and `.secrets/oc_service_key` (OPERATIONS "Login through
+  order-checker"). Without them, routers runs on its own login.
+- **Scripts:** none.
+- **Extra smoke tests:** log in, log out, "Log out everywhere"; Devices → Connect a phone shows a
+  QR; the phone scans it (or the code) and its first shift reaches the live map. Through the
+  hostname, `/api/device/today` without the Access headers is stopped by Access.
+- **Order-checker login:** only once order-checker's release with its step 24 is deployed; then
+  the combined acceptance (plan T2.4 with order-checker's T24.6).
+- **Relogin:** n/a (first deployment).
+- **Phone, once by cable** (ROUTERS_DELTA round 6, O2): outside a shift and with nothing waiting
+  to upload ("Waiting to upload: 0"), uninstall the debug build if the itel has one (its setup is
+  lost), then install the release-signed 0.2.0 (versionCode 2) and connect it (Scan QR). Publish
+  the same APK with `scripts.publish_client_release` (versionCode 2), so the server knows its
+  current release. From then on, versions arrive over the air on the company Wi-Fi.
+  Settings → Install unknown apps: Routers is asked for once, at the first update.

@@ -60,6 +60,19 @@ server {
         proxy_send_timeout 3600s;
     }
 
+    # Phone-app updates are LAN-only (plan T4.1, P-9): refused when the request comes from
+    # cloudflared, the tunnel's only way in (its fixed address, compose.tunnel.yaml). A fourth
+    # Access application (Block) refuses them at Cloudflare too.
+    location ^~ /api/device/app/ {
+        deny ${TUNNEL_PEER};
+        proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     # The console's pages and its other static files (favicon); index.html for any other path
     location / {
         add_header Cache-Control "no-cache" always;

@@ -29,6 +29,13 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putString("access_secret", v) }
     val access: DeviceAccess? get() = DeviceAccess.of(accessClientId, accessClientSecret)
 
+    /** The LAN address app updates come from (`updates_address` in /today, plan T4.1, P-9);
+     *  empty: the phone's own server. */
+    var updatesAddress: String
+        get() = sp.getString("updates_address", "") ?: ""
+        set(v) = sp.edit { putString("updates_address", v.trim().trimEnd('/')) }
+    val updateAddress: String get() = updatesAddress.ifBlank { serverUrl }
+
     /** Applies an answer's `access` field (enroll, /today). */
     fun apply(update: DeviceAccess.Update) {
         when (update) {

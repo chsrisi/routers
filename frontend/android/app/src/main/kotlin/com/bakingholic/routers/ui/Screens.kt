@@ -63,6 +63,9 @@ import com.bakingholic.routers.shift.Alarms
 import com.bakingholic.routers.shift.ShiftControl
 import com.bakingholic.routers.tracker.Telemetry
 import com.bakingholic.routers.tracker.TrackerService
+import com.bakingholic.routers.updater.Updates
+import com.bakingholic.routers.updater.blocking
+import androidx.compose.runtime.collectAsState
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -102,10 +105,17 @@ internal fun App(stopSince: Long, clearStop: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("Routers", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Blue)
+        val updates = remember { Updates.get(ctx) }
+        val update by updates.state.collectAsState()
+        val scope = rememberCoroutineScope()
         if (!configured) {
             Setup(prefs) { configured = true }
+        } else if (update.blocking()) {
+            // Below the published minimum: nothing else until it is updated (tracking goes on).
+            UpdateBlockingScreen(update, BuildConfig.VERSION_NAME) { scope.launch { updates.update() } }
         } else {
             tick.let { _ -> }
+            UpdateCard(update, onUpdate = { scope.launch { updates.update() } }, onLater = updates::postpone)
             Permissions(tick)
             ShiftCard(prefs, tick)
             PhotoCard(prefs, tick)
@@ -380,6 +390,11 @@ private fun SettingsCard(prefs: Prefs, reset: () -> Unit) {
     if (open) Section("Connection") {
         Text("Server: ${prefs.serverUrl}", fontSize = 13.sp)
         Text("App ${BuildConfig.VERSION_NAME}", fontSize = 13.sp)
+        val ctx = LocalContext.current
+        val updates = remember { Updates.get(ctx) }
+        val update by updates.state.collectAsState()
+        val scope = rememberCoroutineScope()
+        UpdateStatus(update) { scope.launch { updates.checkNow() } }
         if (!prefs.shiftOpen) OutlinedButton(onClick = { confirm = true }) { Text(stringResource(R.string.connect_again)) }
         else Text("End the shift to change the connection.", fontSize = 12.sp, color = Color.Gray)
     }

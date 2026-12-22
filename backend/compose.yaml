@@ -12,7 +12,7 @@
 # The project name is pinned. Order-checker's stack also runs from a folder named backend/ on the
 # same server (Q12), and Compose names a project after its folder: without this line both would
 # be the project "backend" and share volumes (backend_db-data). Never change it on a deployed
-# stack: the volumes are named after it (routers_db-data, routers_photos).
+# stack: the volumes are named after it (routers_db-data, routers_photos, routers_releases).
 name: routers
 
 services:
@@ -30,8 +30,11 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - LOG_FORMAT=${LOG_FORMAT:-json}
       - PHOTO_DIR=/app/data/photos
+      - APP_RELEASES_DIR=/app/data/releases/app
     volumes:
       - "${PHOTOS_VOLUME:-photos}:/app/data/photos"
+      # Published phone-app APKs and latest.json (plan T4.1; scripts.publish_client_release)
+      - releases:/app/data/releases/app
     secrets:
       - source: database_url
         mode: 444
@@ -93,6 +96,7 @@ services:
 volumes:
   db-data:
   photos:
+  releases:
 
 secrets:
   database_url:

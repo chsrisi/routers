@@ -24,6 +24,11 @@
 - `POST /api/device/enroll` `{code}` (**no key**; rate-limited per IP, 10 a minute): trades a
   one-time enrollment code (from the console's QR, `rt-enroll:1:<address>:<code>`, or typed as
   `ABCD-1234`) for `{key, device: {id, name, driver_name}}`. Using it rotates the device's key.
+- `GET /api/device/app/latest` (**no key**, LAN only: refused through the tunnel) → the newest
+  published app `{version_code, version_name, apk_url, sha256, size_bytes,
+  min_supported_version_code, notes, published_at}`, 404 `release_not_found` while none;
+  `GET /api/device/app/apk/{version_code}` → the APK (404 `apk_not_found`). `/today` carries
+  `updates_address`: the LAN address to update from, or null (then the phone's own server).
 - Console side: `POST /api/admin/devices/{id}/enrollment-code` → `{code, qr_text, address,
   expires_at, device}` (10 minutes; a new code replaces the device's unused one).
 
@@ -55,6 +60,8 @@ reused for another meaning (`backend/src/exceptions.py`).
 | `too_many_enrollments` | 429 | More than 10 enrollment tries a minute from one IP |
 | `device_disabled` | 403 | Enrolling, or making a code for, a disabled device |
 | `enrollment_not_configured` | 409 | `PUBLIC_ADDRESS` unset outside development |
+| `release_not_found` | 404 | No app release published yet (`/api/device/app/latest`) |
+| `apk_not_found` | 404 | No published APK with that versionCode |
 | `route_read_only` | 409 | Editing or deleting a route that comes from order-checker |
 | `no_shift_at_time` | 409 | A photo whose time falls in none of the phone's recent shifts |
 | `photo_too_large` | 413 | A photo over 15 MB |

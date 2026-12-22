@@ -55,8 +55,10 @@ Decided questions are in `docs/ROUTERS_DELTA.md` round 1 (2026-12-20): Q1, Q4, Q
 - Detour detector (Q3), recurring unexplained places report (spec §4.2), daily/weekly reports
 - Thresholds editable in the console
 - Retention job (spec §7) and a viewed-by audit log
-- Release signing key for the APK (CI signing, RT_* secrets); R8 with keep rules; OTA updates like
-  order-checker (`backend/scripts/publish_client_release.py`, `android/.../updater/` are scaffolds)
+- OTA updates (plan step 4, built; waits for review): the release key exists (2026-12-22,
+  fingerprint in RELEASE.md §5); then CI signing (RT_* secrets); R8 with keep rules
+  (the APK is 36 MB without it)
+- A 426 gate for apps below the published minimum (OTA_UPDATES_SPEC O4)
 - QR enrollment of a phone: dependencies accepted 2026-12-20; spec `docs/QR_ENROLLMENT_SPEC.md`
   waits for answers to E1–E8, then becomes plan step 1
 - Cloudflare tunnel: `backend/compose.tunnel.yaml` is a scaffold (cloudflared with a token file
