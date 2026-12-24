@@ -149,16 +149,22 @@ GPS km: fixes with accuracy ≤ 60 m, not mock, without jumps over 160 km/h.
 size, language English/Indonesian, log out, log out everywhere). A 401 refreshes the token once
 (one refresh for parallel requests); a refused refresh logs out. Pages from `nav.ts`:
 Live (map, van, trail, route, places, phone health, open flags, feed, desktop notifications for
-high flags; the trail is the open shift's saved track plus the pushed points, fixes worse than
-60 m left off, and is fetched again when the WebSocket reconnects, the page comes back into view
-or a shift opens, so a phone browser in the background or a frozen tab draws no straight jump), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
-events, flag review, give a route, end), Flags (by status), Places (click the map), Routes
+high flags; the van 🚐 (grey when silent) in the circle of its fix's accuracy; the trail is the open shift's saved
+track plus the pushed points, fixes worse than 60 m left off, and is fetched again when the
+WebSocket reconnects, the page comes back into view or a shift opens, so a phone browser in the
+background or a frozen tab draws no straight jump; the open shift's unexplained stops are orange
+pins, faded once reviewed, so a stop missed at the time can still be found; a time filter above
+the map limits the drawn trail and stops, its end following now), Shifts (list) → shift page (replay slider moving the van and its accuracy circle, a time
+filter for the drawn track, stops and photos, stops, route, place visits, photos, phone events,
+flag review, give a route, end), Flags (by status), Places (click the map), Routes
 (the fallback editor until order-checker builds routes: map clicks or known places, drag a pin,
 reorder, radius; each leg's distance and time; "Use today" gives the route to every open shift),
 Devices (Connect a phone: the enrollment dialog with a QR, the code `ABCD-1234`, a countdown and
 "Connected" on `device_enrolled`; Add opens it for the new phone; New key shown once as the
 fallback; disable). Times are shown in
-OPS_TZ (`/api/meta`).
+OPS_TZ (`/api/meta`). On every map, saved places are pins (red when watched) in their radius
+circle, unexplained stops orange pins; the pins and the van grow with the zoom (18–42 px, the CSS
+variable `--rt-icon` set by `MapView`), so they stay visible zoomed out.
 
 ## 7. Checks (definition of done)
 

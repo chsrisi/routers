@@ -9,6 +9,7 @@ let useLive: typeof UseLive
 const server = vi.hoisted(() => ({
   track: [] as { t: string; lat: number; lng: number; accuracy: number | null }[],
   trackFetches: 0,
+  flags: [] as Record<string, unknown>[],
 }))
 const ws = vi.hoisted(() => ({ deps: null as WsDeps | null }))
 
@@ -22,6 +23,7 @@ vi.mock('../api', () => ({
         server.trackFetches++
         return { points: [...server.track], heartbeats: [] }
       }
+      if (path.startsWith('/api/admin/flags?status=&shift_id=7')) return [...server.flags]
       throw new Error(`unexpected ${path}`)
     },
   }),
@@ -49,6 +51,7 @@ describe('live store', () => {
     setActivePinia(createPinia())
     server.track = [fix(0), fix(1)]
     server.trackFetches = 0
+    server.flags = []
   })
   afterEach(() => useLive().stop())
 
@@ -102,5 +105,17 @@ describe('live store', () => {
     const batch = [fix(4), fix(2), fix(3, 400), fix(1)].map((p) => ({ ...p, shift_id: 7 }))
     live.onMessage({ type: 'position', device_id: 1, point: batch[0], points: [...batch, { ...fix(5), shift_id: 6 }] })
     expect(minutes(live)).toEqual([0, 1, 2, 4]) // 1 already drawn, 3 too inaccurate, 5 another shift
+  })
+
+  it("keeps the open shift's unexplained stops on the map, reviewed ones too", async () => {
+    const stop = (id: number, min: number, status = 'open') => ({ id, shift_id: 7, kind: 'unexplained_stop', t_start: fix(min).t, t_end: null, status, lat: -6.2, lng: 106.8, detail: {} })
+    server.flags = [stop(2, 30, 'explained'), stop(1, 10), { ...stop(3, 20), kind: 'missing_photo' }]
+    const live = useLive()
+    live.start()
+    await settle()
+    expect(live.stops[1]!.map((f) => f.id)).toEqual([1, 2]) // stops only, in time order
+    live.onMessage({ type: 'flag', flag: stop(1, 10, 'confirmed') }) // reviewed: stays, updated
+    live.onMessage({ type: 'flag', flag: stop(4, 40) }) // a new stop
+    expect(live.stops[1]!.map((f) => [f.id, f.status])).toEqual([[1, 'confirmed'], [2, 'explained'], [4, 'open']])
   })
 })
