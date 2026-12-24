@@ -80,4 +80,18 @@ export const id: Dict = {
   'sso.notConfigured': "Masuk lewat order-checker belum diatur di server ini. Masuk di sini.",
   'sso.failed': "Masuk dari order-checker gagal. Coba lagi, atau masuk di sini.",
   'enroll.notConfigured': "Alamat server untuk ponsel belum diatur (PUBLIC_ADDRESS). Ketik kunci saja, atau tanyakan administrator.",
+
+  // devices
+  'devices.showDisabled': 'Tampilkan yang nonaktif ({n})',
+  'devices.hideDisabled': 'Sembunyikan yang nonaktif',
+  'devices.disabledHidden': '{name} dinonaktifkan: ada di Tampilkan yang nonaktif',
+
+  // map
+  'map.window': 'Rentang waktu',
+  'map.windowAll': 'Semua',
+  'map.now': 'sekarang',
+  'map.unexplainedStop': 'Berhenti tanpa alasan',
+  'map.minutes': '{n} mnt',
+  'map.noReason': 'sopir tidak memberi alasan',
+  'map.reviewed': 'sudah ditinjau',
 }

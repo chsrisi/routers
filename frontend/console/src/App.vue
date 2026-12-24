@@ -17,7 +17,7 @@ watchEffect(() => {
   document.documentElement.style.colorScheme = resolved.value
   // Naive's status colours as CSS variables, for our own borders and marks.
   const common = resolved.value === 'dark' ? darkTheme.common : lightTheme.common
-  for (const [name, value] of Object.entries({ '--rt-primary': BRAND[resolved.value].primaryColor, '--rt-warning': common.warningColor, '--rt-error': common.errorColor, '--rt-success': common.successColor, '--rt-page-bg': common.bodyColor }))
+  for (const [name, value] of Object.entries({ '--rt-primary': BRAND[resolved.value].primaryColor, '--rt-info': common.infoColor, '--rt-warning': common.warningColor, '--rt-error': common.errorColor, '--rt-success': common.successColor, '--rt-page-bg': common.bodyColor }))
     document.documentElement.style.setProperty(name, value)
 })
 const { factor } = useSize()
@@ -49,7 +49,7 @@ watchEffect(() => {
 <style>
 /* The console's style tokens and shared classes (docs/CODE_RULES.md §2.4). Sizes come from
    lib/tokens.ts (set on <html> at the chosen size); these lines and fills are the same in both
-   themes, the status colours (--rt-primary, --rt-warning, --rt-error, --rt-success) follow it. */
+   themes, the status colours (--rt-primary, --rt-info, --rt-warning, --rt-error, --rt-success) follow it. */
 :root {
   --rt-line: rgba(128, 128, 128, 0.25);
   --rt-line-soft: rgba(128, 128, 128, 0.15);

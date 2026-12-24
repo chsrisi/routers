@@ -45,7 +45,7 @@ DEVICE = SimpleNamespace(id=1, name="Ops phone", driver_name="Driver")
 
 
 async def test_ingest_does_not_block_the_loop(monkeypatch):
-    stored = {"counts": {"shifts": []}, "last_point": {}, "last_heartbeat": {}}
+    stored = {"counts": {"shifts": []}, "last_point": {}, "last_heartbeat": {}, "points": []}
     monkeypatch.setattr(tracking_queries, "store_batch", _slow(stored))
     result, ticks = await _ticks_during(tracking_service.ingest(DEVICE, {}))  # ty: ignore[invalid-argument-type]
     assert result == stored["counts"]

@@ -66,7 +66,7 @@ onMounted(load)
       <MapView height="70vh" @ready="onReady" />
       <div v-if="session.canEdit" class="muted">Click the map to place a new place (or to move the one being edited).</div>
     </div>
-    <div style="display: grid; gap: 8px; align-content: start">
+    <div style="display: grid; gap: calc(8px * var(--rt-scale, 1)); align-content: start">
       <NCard v-if="editing" size="small" :title="editing.id ? 'Edit place' : 'New place'">
         <NForm size="small">
           <NFormItem label="Name"><NInput v-model:value="editing.name" /></NFormItem>
@@ -84,7 +84,7 @@ onMounted(load)
         <strong>{{ p.name }}</strong> <NTag size="tiny">{{ p.kind }}</NTag>
         <NTag v-if="p.watched" size="tiny" type="error">watched{{ p.max_dwell_min ? ` · max ${p.max_dwell_min} min` : '' }}</NTag>
         <div class="muted">{{ p.radius_m }} m · {{ p.notes }}</div>
-        <NSpace v-if="session.canEdit" size="small" style="margin-top: 4px"><NButton size="tiny" @click="edit(p)">Edit</NButton><NButton size="tiny" @click="remove(p)">Delete</NButton></NSpace>
+        <NSpace v-if="session.canEdit" size="small" style="margin-top: calc(4px * var(--rt-scale, 1))"><NButton size="tiny" @click="edit(p)">Edit</NButton><NButton size="tiny" @click="remove(p)">Delete</NButton></NSpace>
       </NCard>
     </div>
   </div>

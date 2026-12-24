@@ -28,8 +28,8 @@ async function submit() {
 
 <template>
   <div style="display: grid; place-items: center; min-height: 80vh">
-    <NCard title="Routers" style="max-width: 360px">
-      <NAlert v-if="session.ssoError" type="warning" :show-icon="false" style="margin-bottom: 12px">{{ session.ssoError }}</NAlert>
+    <NCard title="Routers" style="max-width: calc(360px * var(--rt-scale, 1))">
+      <NAlert v-if="session.ssoError" type="warning" :show-icon="false" style="margin-bottom: calc(12px * var(--rt-scale, 1))">{{ session.ssoError }}</NAlert>
       <NForm @submit.prevent="submit">
         <NFormItem label="Username"><NInput v-model:value="username" /></NFormItem>
         <NFormItem label="Password"><NInput v-model:value="password" type="password" show-password-on="click" @keyup.enter="submit" /></NFormItem>

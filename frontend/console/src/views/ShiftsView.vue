@@ -28,7 +28,7 @@ const columns = [
 </script>
 
 <template>
-  <NSpace align="center" style="margin-bottom: 10px">
+  <NSpace align="center" style="margin-bottom: calc(10px * var(--rt-scale, 1))">
     <NDatePicker v-model:value="range" type="daterange" clearable />
     <NButton @click="load">Show</NButton>
   </NSpace>
@@ -43,6 +43,6 @@ const columns = [
 
 <style scoped>
 .mobile { display: none; }
-.card { display: block; background: #fff; border-radius: 8px; padding: 10px; margin-bottom: 6px; color: inherit; text-decoration: none; }
+.card { display: block; background: var(--rt-fill); border-radius: 8px; padding: calc(10px * var(--rt-scale, 1)); margin-bottom: calc(6px * var(--rt-scale, 1)); color: inherit; text-decoration: none; }
 @media (max-width: 767px) { .desktop { display: none; } .mobile { display: block; } }
 </style>

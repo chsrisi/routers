@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// One shift: replay on the map (a slider moves the van along its track), stops by class,
-// checkpoints, watched-place visits, flags to review, odometer/fuel photos and phone events.
+// One shift: replay on the map (a slider moves the van, in its accuracy circle, along its
+// track; the time filter limits the drawn track, stops and photos), stops by class, checkpoints,
+// watched-place visits, flags to review, odometer/fuel photos and phone events.
 import L from 'leaflet'
 import {
   NButton,
@@ -20,8 +21,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { api, photoUrl } from '../api'
 import FlagList from '../components/FlagList.vue'
 import MapView from '../components/MapView.vue'
+import TimeRange from '../components/TimeRange.vue'
 import { dateTime, hhmm, km } from '../lib/format'
-import { COLORS, checkpointLayer, dot, placeLayer, vanIcon } from '../lib/mapLayers'
+import { COLORS, accuracyCircle, checkpointLayer, dot, placeLayer, stopMarker, vanIcon } from '../lib/mapLayers'
+import { goodFix, inWindow, stopText, type TimeWindow } from '../lib/track'
 import { useLive } from '../stores/live'
 import { useSession } from '../stores/session'
 import type { Flag, Place, Route, ShiftDetail, TrackPoint } from '../types'
@@ -38,7 +41,18 @@ const places = ref<Place[]>([])
 const pos = ref(0)
 let map: L.Map | null = null
 const layers = L.layerGroup()
-const van = L.marker([0, 0], { icon: vanIcon(false) })
+const van = L.marker([0, 0], { icon: vanIcon(false), zIndexOffset: 1000 })
+const vanAccuracy = accuracyCircle(0, 0, 0)
+const window_ = ref<TimeWindow>(null)
+let fitted = false
+/** The filter's span: the shift's start to its end (or its last point while open). */
+const span = computed(() => {
+  if (!detail.value) return null
+  const start = Date.parse(detail.value.shift.started_at)
+  const last = track.value.length ? Date.parse(track.value[track.value.length - 1]!.t) : start
+  const end = detail.value.shift.ended_at ? Date.parse(detail.value.shift.ended_at) : Math.max(last, start)
+  return { start, end }
+})
 
 async function load() {
   const [d, t, r, p] = await Promise.all([
@@ -48,7 +62,7 @@ async function load() {
     api().get<Place[]>('/api/admin/places'),
   ])
   detail.value = d
-  track.value = t.points.filter((x) => !x.accuracy || x.accuracy <= 60)
+  track.value = t.points.filter(goodFix)
   routes.value = r
   places.value = p
   pos.value = Math.max(0, track.value.length - 1)
@@ -60,29 +74,34 @@ function draw() {
   layers.clearLayers()
   placeLayer(places.value).addTo(layers)
   if (detail.value.route) checkpointLayer(detail.value.route.stops).addTo(layers)
-  const line = track.value.map((p) => [p.lat, p.lng] as [number, number])
+  const w = window_.value
+  const line = track.value.filter((p) => inWindow(w, p.t)).map((p) => [p.lat, p.lng] as [number, number])
   if (line.length > 1) {
     const pl = L.polyline(line, { color: COLORS.track, weight: 3 }).addTo(layers)
-    map.fitBounds(pl.getBounds().pad(0.1))
+    if (!fitted) map.fitBounds(pl.getBounds().pad(0.1))
+    fitted = true
   }
   for (const s of detail.value.stops) {
-    const color = s.classification === 'unexplained' ? COLORS.unexplained : s.classification === 'checkpoint' ? COLORS.checkpoint : COLORS.place
-    dot(s.lat, s.lng, color, s.classification === 'unexplained' ? 9 : 6)
-      .bindTooltip(`${hhmm(s.start)}–${hhmm(s.end)} · ${s.minutes} min · ${s.area_name ?? 'unexplained'}${s.reason ? ` · ${s.reason}` : ''}`)
-      .addTo(layers)
+    if (!inWindow(w, s.start, s.ongoing ? null : s.end)) continue
+    const text = stopText({ start: s.start, end: s.ongoing ? null : s.end, minutes: s.minutes, place: s.classification === 'unexplained' ? null : s.area_name, reason: s.reason })
+    stopMarker(s.lat, s.lng, s.classification, text).addTo(layers)
   }
   for (const p of detail.value.photos) {
-    if (p.lat != null && p.lng != null) dot(p.lat, p.lng, '#8a2be2', 5).bindTooltip(`📷 ${p.kind} ${p.value ?? ''}`).addTo(layers)
+    if (p.lat != null && p.lng != null && inWindow(w, p.t)) dot(p.lat, p.lng, '#8a2be2', 5).bindTooltip(`📷 ${p.kind} ${p.value ?? ''}`).addTo(layers)
   }
+  vanAccuracy.addTo(layers)
   van.addTo(layers)
   moveVan()
 }
 
 function moveVan() {
   const p = track.value[pos.value]
-  if (p) van.setLatLng([p.lat, p.lng])
+  if (!p) return
+  van.setLatLng([p.lat, p.lng])
+  vanAccuracy.setLatLng([p.lat, p.lng]).setRadius(p.accuracy ?? 0)
 }
 watch(pos, moveVan)
+watch(window_, draw)
 
 function onReady(m: L.Map) {
   map = m
@@ -124,12 +143,19 @@ function reviewed(f: Flag) {
 const photoLabel: Record<string, string> = { start_odo: 'Start odometer', start_fuel: 'Start fuel', end_odo: 'End odometer', end_fuel: 'End fuel', proof: 'Proof' }
 
 onMounted(load)
-watch(() => props.id, load)
+watch(
+  () => props.id,
+  () => {
+    fitted = false
+    window_.value = null
+    void load()
+  },
+)
 </script>
 
 <template>
   <div v-if="detail">
-    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px">
+    <div style="display: flex; flex-wrap: wrap; gap: calc(8px * var(--rt-scale, 1)); align-items: center; margin-bottom: calc(8px * var(--rt-scale, 1))">
       <h2 style="margin: 0">Shift #{{ detail.shift.id }} · {{ detail.shift.day }}</h2>
       <NTag :type="detail.shift.ended_at ? 'default' : 'success'">{{ detail.shift.ended_at ? `ended (${detail.shift.ended_by})` : 'open' }}</NTag>
       <span class="muted">{{ detail.device?.name }} · {{ detail.shift.driver_name }}</span>
@@ -140,14 +166,15 @@ watch(() => props.id, load)
         :disabled="!session.canEdit"
         clearable
         size="small"
-        style="width: 200px"
+        style="width: calc(200px * var(--rt-scale, 1))"
       />
       <NButton v-if="!detail.shift.ended_at && session.canEdit" size="small" @click="endShift">End shift</NButton>
     </div>
     <div class="rt-grid">
       <div>
+        <TimeRange v-if="span" v-model="window_" :min="span.start" :max="span.end" :live="!detail.shift.ended_at" />
         <MapView height="60vh" @ready="onReady" />
-        <div v-if="track.length" style="padding: 8px 4px">
+        <div v-if="track.length" style="padding: calc(8px * var(--rt-scale, 1)) calc(4px * var(--rt-scale, 1))">
           <NSlider v-model:value="pos" :min="0" :max="track.length - 1" :tooltip="false" />
           <div class="muted">
             {{ current ? dateTime(current.t) : '' }}
@@ -169,7 +196,7 @@ watch(() => props.id, load)
           </NDescriptionsItem>
           <NDescriptionsItem label="Checkpoints">{{ detail.summary.checkpoints_done }}/{{ detail.summary.checkpoints_total }}</NDescriptionsItem>
         </NDescriptions>
-        <NTabs type="line" size="small" style="margin-top: 8px">
+        <NTabs type="line" size="small" style="margin-top: calc(8px * var(--rt-scale, 1))">
           <NTabPane name="flags" :tab="`Flags (${detail.flags.filter((f) => f.status === 'open').length})`">
             <FlagList :flags="detail.flags" @focus="focus" @reviewed="reviewed" />
           </NTabPane>
@@ -198,7 +225,7 @@ watch(() => props.id, load)
             </div>
           </NTabPane>
           <NTabPane name="photos" :tab="`Photos (${detail.photos.length})`">
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: calc(8px * var(--rt-scale, 1))">
               <NCard v-for="p in detail.photos" :key="p.id" size="small" :title="photoLabel[p.kind] ?? p.kind">
                 <NImage :src="photoUrl(p.id)" width="120" />
                 <div>{{ p.value }}</div>
@@ -219,5 +246,5 @@ watch(() => props.id, load)
 </template>
 
 <style scoped>
-.row { padding: 6px 4px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row { padding: calc(6px * var(--rt-scale, 1)) calc(4px * var(--rt-scale, 1)); border-bottom: 1px solid var(--rt-line-soft); cursor: pointer; display: flex; gap: calc(6px * var(--rt-scale, 1)); flex-wrap: wrap; align-items: center; }
 </style>

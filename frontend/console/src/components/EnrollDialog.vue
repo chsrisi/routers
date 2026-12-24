@@ -102,22 +102,22 @@ onBeforeUnmount(() => clearInterval(timer))
 .enroll {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--rt-scale, 1));
   text-align: center;
 }
 .qr :deep(svg) {
-  width: min(240px, 70vw);
-  height: min(240px, 70vw);
-  min-width: 200px;
-  min-height: 200px;
-  background: #fff; /* a QR code needs a white quiet zone in either theme */
+  width: min(calc(240px * var(--rt-scale, 1)), 70vw);
+  height: min(calc(240px * var(--rt-scale, 1)), 70vw);
+  min-width: calc(200px * var(--rt-scale, 1));
+  min-height: calc(200px * var(--rt-scale, 1));
+  background: #fff; /* rt-allow-colour: a QR code needs a white quiet zone in either theme */
 }
 .code {
   font-family: ui-monospace, monospace;
-  font-size: 1.6em;
+  font-size: var(--rt-display);
   letter-spacing: 2px;
 }
 .warn {
-  font-size: 0.9em;
+  font-size: var(--rt-font-note);
 }
 </style>

@@ -40,7 +40,8 @@ HEARTBEAT_FIELDS = (
 def store_batch(device_id: int, body: dict[str, Any]) -> dict[str, Any]:
     """Store a batch from the phone. Each item has a client_id (UUID), so a resent batch is a
     no-op. Points outside every shift are dropped (no tracking outside work). Returns the
-    counts, the shifts touched, and the device's last point and heartbeat."""
+    counts, the shifts touched, the device's last point and heartbeat, and the batch's points in
+    time order (for the console's live trail)."""
     with get_db() as db:
         device = db.get(Device, device_id)
         if device is None:
@@ -145,6 +146,16 @@ def store_batch(device_id: int, body: dict[str, Any]) -> dict[str, Any]:
             },
             "last_point": dict(device.last_point or {}),
             "last_heartbeat": dict(device.last_heartbeat or {}),
+            "points": [
+                {
+                    "t": r["t"].isoformat(),  # ty: ignore[missing-union-attribute]
+                    "lat": r["lat"],
+                    "lng": r["lng"],
+                    "accuracy": r["accuracy"],
+                    "shift_id": r["shift_id"],
+                }
+                for r in sorted(point_rows, key=lambda r: r["t"])
+            ],
         }
 
 

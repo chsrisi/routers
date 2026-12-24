@@ -43,7 +43,7 @@ async function review(f: Flag, status: Flag['status']) {
     <div class="actions">
       <NPopover v-if="session.canEdit" trigger="click" placement="bottom-start">
         <template #trigger><NButton size="tiny">Review…</NButton></template>
-        <div style="display: grid; gap: 6px; width: 240px">
+        <div style="display: grid; gap: calc(6px * var(--rt-scale, 1)); width: calc(240px * var(--rt-scale, 1))">
           <NInput v-model:value="note" type="textarea" placeholder="Note (optional)" :rows="2" />
           <NButton size="small" type="success" @click="review(f, 'explained')">Explained</NButton>
           <NButton size="small" type="error" @click="review(f, 'confirmed')">Confirmed problem</NButton>
@@ -56,10 +56,10 @@ async function review(f: Flag, status: Flag['status']) {
 </template>
 
 <style scoped>
-.flag { padding: 8px 10px; border-left: 4px solid #2080f0; background: #fff; border-radius: 6px; margin-bottom: 6px; }
-.flag.warn { border-color: #f0a020; }
-.flag.high { border-color: #d03050; }
-.top { display: flex; gap: 8px; align-items: flex-start; }
+.flag { padding: calc(8px * var(--rt-scale, 1)) calc(10px * var(--rt-scale, 1)); border-left: 4px solid var(--rt-info); background: var(--rt-fill); border-radius: 6px; margin-bottom: calc(6px * var(--rt-scale, 1)); }
+.flag.warn { border-color: var(--rt-warning); }
+.flag.high { border-color: var(--rt-error); }
+.top { display: flex; gap: calc(8px * var(--rt-scale, 1)); align-items: flex-start; }
 .title { cursor: pointer; font-weight: 500; }
-.meta { color: #777; font-size: 12px; margin: 4px 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.meta { opacity: 0.75; font-size: var(--rt-font-small); margin: calc(4px * var(--rt-scale, 1)) 0; display: flex; gap: calc(6px * var(--rt-scale, 1)); flex-wrap: wrap; align-items: center; }
 </style>

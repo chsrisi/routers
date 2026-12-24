@@ -1,10 +1,14 @@
+/* Map icons size from --rt-icon (MapView, lib/mapLayers.ts iconSize) so they follow the zoom. */
+.rt-pin, .rt-van { background: none; border: 0; }
+.rt-pin svg { position: absolute; left: calc(var(--rt-icon, 24px) / -2); bottom: 0; width: var(--rt-icon, 24px); height: calc(var(--rt-icon, 24px) * 4 / 3); filter: drop-shadow(0 1px 2px #0006); }
+.rt-pin.faded svg { opacity: .5; }
+.rt-van span { position: absolute; transform: translate(-50%, -50%); font-size: calc(var(--rt-icon, 24px) * 0.85); line-height: 1; filter: drop-shadow(0 1px 2px #0008); }
+.rt-van.stale span { filter: grayscale(1) opacity(.6); }
 body { margin: 0; font-family: system-ui, sans-serif; }
 .rt-num span { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
   border-radius: 50%; background: #18a058; color: #fff; font: 600 12px system-ui; border: 2px solid #fff; }
 .rt-num.selected span { width: 28px; height: 28px; font-size: 14px; }
 .leaflet-marker-draggable.rt-num span { cursor: grab; }
-.rt-van { font-size: 26px; line-height: 30px; text-align: center; filter: drop-shadow(0 1px 2px #0008); }
-.rt-van.stale { filter: grayscale(1) opacity(.6); }
 .rt-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
 @media (max-width: 767px) { .rt-grid { grid-template-columns: 1fr; } }
-.muted { color: #888; font-size: 12px; }
+.muted { color: #888; font-size: var(--rt-font-small); }
