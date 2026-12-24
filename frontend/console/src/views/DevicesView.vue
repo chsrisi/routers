@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // Phones. A new device opens the QR enrollment dialog (QR_ENROLLMENT_SPEC §4.3); a new key is
-// shown once, to type into the app's setup instead.
+// shown once, to type into the app's setup instead. Disabled phones are hidden behind
+// "Show disabled (n)", as order-checker's revoked devices (they keep their shifts).
 import { NAlert, NButton, NCard, NInput, NSpace, NTag, useMessage } from 'naive-ui'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 import EnrollDialog from '../components/EnrollDialog.vue'
 import { t } from '../i18n'
 import { useSession } from '../stores/session'
+import { shownDevices } from '../lib/devices'
 import { ago } from '../lib/format'
 import type { Device } from '../types'
 
@@ -17,6 +19,8 @@ const name = ref('Operations phone')
 const driver = ref('')
 const shownKey = ref<{ name: string; key: string } | null>(null)
 const enrolling = ref<{ id: number; name: string } | null>(null)
+const showDisabled = ref(false)
+const shown = computed(() => shownDevices(devices.value, showDisabled.value))
 async function load() {
   devices.value = await api().get<Device[]>('/api/admin/devices')
 }
@@ -35,7 +39,7 @@ async function typeKey(id: number) {
 }
 async function patch(d: Device, body: Partial<Device>) {
   await api().patch(`/api/admin/devices/${d.id}`, body)
-  msg.success('Saved')
+  msg.success(body.active === false && !showDisabled.value ? t('devices.disabledHidden', { name: d.name }) : 'Saved')
   await load()
 }
 onMounted(load)
@@ -54,7 +58,7 @@ onMounted(load)
         <NButton type="primary" @click="create">Add</NButton>
       </NSpace>
     </NCard>
-    <NCard v-for="d in devices" :key="d.id" size="small">
+    <NCard v-for="d in shown.rows" :key="d.id" size="small">
       <NSpace align="center">
         <strong>#{{ d.id }}</strong>
         <NInput :value="d.name" :disabled="!session.canEdit" size="small" style="width: calc(180px * var(--rt-scale, 1))" @change="(v: string) => patch(d, { name: v })" />
@@ -68,6 +72,11 @@ onMounted(load)
         <NButton size="tiny" @click="patch(d, { active: !d.active })">{{ d.active ? 'Disable' : 'Enable' }}</NButton>
       </NSpace>
     </NCard>
+    <div v-if="shown.disabled">
+      <NButton text @click="showDisabled = !showDisabled">
+        {{ showDisabled ? t('devices.hideDisabled') : t('devices.showDisabled', { n: shown.disabled }) }}
+      </NButton>
+    </div>
     <EnrollDialog :device="enrolling" @close="enrolling = null; load()" @type-key="typeKey" />
   </div>
 </template>

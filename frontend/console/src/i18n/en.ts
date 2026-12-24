@@ -83,6 +83,11 @@ export const en = {
   'sso.failed': "The login from order-checker didn't work. Try again, or log in here.",
   'enroll.notConfigured': "The server's address for phones isn't set (PUBLIC_ADDRESS). Type the key instead, or ask the administrator.",
 
+  // devices
+  'devices.showDisabled': 'Show disabled ({n})',
+  'devices.hideDisabled': 'Hide disabled',
+  'devices.disabledHidden': '{name} disabled: under Show disabled',
+
   // map (shared: Live and the shift page)
   'map.window': 'Time window',
   'map.windowAll': 'All',

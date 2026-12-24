@@ -18,8 +18,8 @@ left out).
   beside the grey van, *(watched)* and *reviewed* in a pin's tooltip.
 - **Feedback stays out of the way.** Results and errors are inline lines or toasts; a modal only
   for a question that needs an answer.
-- **Destructive or final actions ask first**, saying what they do (end a shift, disable a
-  phone). Actions that are easy to undo act at once with a toast.
+- **Destructive or final actions ask first**, saying what they do (end a shift). Actions that
+  are easy to undo act at once with a toast (disable or enable a phone, give a route).
 - **One way to refresh: live data.** Live and its lists follow the WebSocket, and fetch again
   what a dropped connection missed; no refresh buttons.
 - **One look per role:** the same role (a heading, a secondary line, a status) has the same size,
@@ -72,5 +72,9 @@ The fallback route editor (until order-checker builds routes; ROUTERS_DELTA roun
   Edit and Delete.
 
 ### 3.6 Devices
+
+- **Disable** acts at once (a toast; **Enable** undoes it). A disabled phone is hidden behind
+  *Show disabled (n)* under the list, as order-checker's *Show revoked*. Phones are never deleted:
+  their shifts and tracks stay (maintainer, 2026-12-24).
 
 ## 4. Open

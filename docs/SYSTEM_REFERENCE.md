@@ -161,7 +161,8 @@ flag review, give a route, end), Flags (by status), Places (click the map), Rout
 reorder, radius; each leg's distance and time; "Use today" gives the route to every open shift),
 Devices (Connect a phone: the enrollment dialog with a QR, the code `ABCD-1234`, a countdown and
 "Connected" on `device_enrolled`; Add opens it for the new phone; New key shown once as the
-fallback; disable). Times are shown in
+fallback; disable: a disabled phone is hidden behind *Show disabled (n)*, as order-checker's
+revoked devices; there is no delete, its shifts stay). Times are shown in
 OPS_TZ (`/api/meta`). On every map, saved places are pins (red when watched) in their radius
 circle, unexplained stops orange pins; the pins and the van grow with the zoom (18–42 px, the CSS
 variable `--rt-icon` set by `MapView`), so they stay visible zoomed out.
