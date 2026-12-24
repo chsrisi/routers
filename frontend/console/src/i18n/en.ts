@@ -82,6 +82,15 @@ export const en = {
   'sso.notConfigured': "Login through order-checker is not set up on this server. Log in here.",
   'sso.failed': "The login from order-checker didn't work. Try again, or log in here.",
   'enroll.notConfigured': "The server's address for phones isn't set (PUBLIC_ADDRESS). Type the key instead, or ask the administrator.",
+
+  // map (shared: Live and the shift page)
+  'map.window': 'Time window',
+  'map.windowAll': 'All',
+  'map.now': 'now',
+  'map.unexplainedStop': 'Unexplained stop',
+  'map.minutes': '{n} min',
+  'map.noReason': 'no reason given',
+  'map.reviewed': 'reviewed',
 } as const satisfies Record<string, Entry>
 
 export type Entry = string | { one: string; other: string }

@@ -22,12 +22,12 @@ function reviewed(f: Flag) {
 </script>
 
 <template>
-  <NRadioGroup v-model:value="status" size="small" style="margin-bottom: 10px">
+  <NRadioGroup v-model:value="status" size="small" style="margin-bottom: calc(10px * var(--rt-scale, 1))">
     <NRadioButton value="open">Open</NRadioButton>
     <NRadioButton value="confirmed">Confirmed</NRadioButton>
     <NRadioButton value="explained">Explained</NRadioButton>
     <NRadioButton value="dismissed">Dismissed</NRadioButton>
     <NRadioButton value="">All</NRadioButton>
   </NRadioGroup>
-  <div style="max-width: 800px"><FlagList :flags="flags" show-shift @reviewed="reviewed" /></div>
+  <div style="max-width: calc(800px * var(--rt-scale, 1))"><FlagList :flags="flags" show-shift @reviewed="reviewed" /></div>
 </template>

@@ -86,7 +86,7 @@ function onMenu(key: string) {
   z-index: 1000;
   display: flex;
   align-items: center;
-  gap: 8px 16px;
+  gap: calc(8px * var(--rt-scale, 1)) calc(16px * var(--rt-scale, 1));
   min-height: var(--rt-bar-h);
   padding: 0 calc(16px * var(--rt-scale, 1));
   background: var(--rt-page-bg, inherit);
@@ -100,7 +100,7 @@ function onMenu(key: string) {
 .rt-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: calc(4px * var(--rt-scale, 1));
 }
 .rt-link {
   padding: calc(6px * var(--rt-scale, 1)) calc(10px * var(--rt-scale, 1));
@@ -111,7 +111,7 @@ function onMenu(key: string) {
 }
 .rt-link.block {
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: calc(2px * var(--rt-scale, 1));
 }
 .rt-link.on {
   background: var(--rt-fill);
@@ -122,11 +122,11 @@ function onMenu(key: string) {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8px * var(--rt-scale, 1));
 }
 .rt-content {
   padding: var(--rt-pad);
-  max-width: 1400px;
+  max-width: calc(1400px * var(--rt-scale, 1));
   margin: 0 auto;
 }
 @media (max-width: 767px) {

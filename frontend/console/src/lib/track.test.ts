@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { goodFix, inWindow, MAX_TRAIL_POINTS, mergeTrail, sliderValue, windowFromSlider } from './track'
+import { setTimeZone } from './format'
+import { goodFix, inWindow, MAX_TRAIL_POINTS, mergeTrail, sliderValue, stopText, windowFromSlider } from './track'
 
 const p = (s: number) => ({ t: new Date(Date.UTC(2026, 11, 23, 1, 0, s)).toISOString(), lat: s, lng: 0 })
 
@@ -43,5 +44,15 @@ describe('track', () => {
     expect(sliderValue(null, min, max)).toEqual([0, 600_000])
     expect(sliderValue([120_000, Infinity], min, 900_000)).toEqual([120_000, 900_000])
     expect(sliderValue([-Infinity, 300_000], min, max)).toEqual([0, 300_000])
+  })
+
+  it('describes a stop in one line, the same on Live and the replay', () => {
+    setTimeZone('UTC')
+    const start = '2026-12-23T03:18:00Z'
+    const end = '2026-12-23T03:31:00Z'
+    expect(stopText({ start, end, minutes: 13 })).toBe('Unexplained stop · 03:18–03:31 · 13 min · no reason given')
+    expect(stopText({ start, end: null, minutes: 4, reason: 'meal', reviewed: true })).toBe('Unexplained stop · 03:18–now · 4 min · meal · reviewed')
+    expect(stopText({ start, end, minutes: 13, place: 'Depot' })).toBe('Depot · 03:18–03:31 · 13 min')
+    setTimeZone(undefined)
   })
 })

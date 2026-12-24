@@ -12,7 +12,7 @@ import MapView from '../components/MapView.vue'
 import TimeRange from '../components/TimeRange.vue'
 import { ago, hhmm, km, severityType } from '../lib/format'
 import { COLORS, accuracyCircle, checkpointLayer, placeLayer, stopMarker, vanIcon } from '../lib/mapLayers'
-import { inWindow, type TimeWindow } from '../lib/track'
+import { inWindow, stopText, type TimeWindow } from '../lib/track'
 import { useLive } from '../stores/live'
 import type { Device, Flag, Place, Route } from '../types'
 
@@ -69,12 +69,8 @@ function draw() {
   }
 }
 
-function stopLabel(f: Flag): string {
-  const minutes = f.detail.minutes as number | undefined
-  const reason = (f.detail.reason as string | null) ?? 'no reason given'
-  const review = f.status === 'open' ? '' : ` · ${f.status}`
-  return `Unexplained stop ${hhmm(f.t_start)}–${f.t_end ? hhmm(f.t_end) : 'now'}${minutes != null ? ` · ${minutes} min` : ''} · ${reason}${review}`
-}
+const stopLabel = (f: Flag) =>
+  stopText({ start: f.t_start, end: f.t_end, minutes: f.detail.minutes as number | undefined, reason: f.detail.reason as string | null, reviewed: f.status !== 'open' })
 
 function onReady(m: L.Map) {
   map = m
@@ -121,7 +117,7 @@ const flagsSorted = computed(() =>
       <TimeRange v-if="shiftStart != null" v-model="window_" :min="shiftStart" :max="live.tick" live />
       <MapView :height="shiftStart != null ? 'calc(100vh - 180px)' : 'calc(100vh - 140px)'" @ready="onReady" />
     </div>
-    <div style="display: grid; gap: 10px; align-content: start; max-height: calc(100vh - 120px); overflow: auto">
+    <div style="display: grid; gap: calc(10px * var(--rt-scale, 1)); align-content: start; max-height: calc(100vh - 120px); overflow: auto">
       <NEmpty v-if="!live.devices.length" description="No devices yet: add the operations phone under Devices." />
       <NCard v-for="d in live.devices" :key="d.id" size="small" :title="d.name">
         <template #header-extra>
@@ -136,7 +132,7 @@ const flagsSorted = computed(() =>
           </div>
         </div>
         <div v-else class="muted">No open shift</div>
-        <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px">
+        <div style="display: flex; flex-wrap: wrap; gap: calc(4px * var(--rt-scale, 1)); margin-top: calc(6px * var(--rt-scale, 1))">
           <NTag v-for="t in health(d)" :key="t.label" size="small" :type="t.type">{{ t.label }}</NTag>
         </div>
       </NCard>
@@ -147,7 +143,7 @@ const flagsSorted = computed(() =>
         </NTabPane>
         <NTabPane name="feed" tab="Feed">
           <NEmpty v-if="!live.alerts.length" description="Nothing yet this session" />
-          <div v-for="(a, i) in live.alerts" :key="i" style="margin-bottom: 4px">
+          <div v-for="(a, i) in live.alerts" :key="i" style="margin-bottom: calc(4px * var(--rt-scale, 1))">
             <NTag size="tiny" :type="severityType[a.severity]">{{ hhmm(a.at) }}</NTag>
             {{ a.text }}
           </div>

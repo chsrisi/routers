@@ -24,7 +24,7 @@ import MapView from '../components/MapView.vue'
 import TimeRange from '../components/TimeRange.vue'
 import { dateTime, hhmm, km } from '../lib/format'
 import { COLORS, accuracyCircle, checkpointLayer, dot, placeLayer, stopMarker, vanIcon } from '../lib/mapLayers'
-import { goodFix, inWindow, type TimeWindow } from '../lib/track'
+import { goodFix, inWindow, stopText, type TimeWindow } from '../lib/track'
 import { useLive } from '../stores/live'
 import { useSession } from '../stores/session'
 import type { Flag, Place, Route, ShiftDetail, TrackPoint } from '../types'
@@ -83,7 +83,8 @@ function draw() {
   }
   for (const s of detail.value.stops) {
     if (!inWindow(w, s.start, s.ongoing ? null : s.end)) continue
-    stopMarker(s.lat, s.lng, s.classification, `${hhmm(s.start)}–${hhmm(s.end)} · ${s.minutes} min · ${s.area_name ?? 'unexplained'}${s.reason ? ` · ${s.reason}` : ''}`).addTo(layers)
+    const text = stopText({ start: s.start, end: s.ongoing ? null : s.end, minutes: s.minutes, place: s.classification === 'unexplained' ? null : s.area_name, reason: s.reason })
+    stopMarker(s.lat, s.lng, s.classification, text).addTo(layers)
   }
   for (const p of detail.value.photos) {
     if (p.lat != null && p.lng != null && inWindow(w, p.t)) dot(p.lat, p.lng, '#8a2be2', 5).bindTooltip(`📷 ${p.kind} ${p.value ?? ''}`).addTo(layers)
@@ -154,7 +155,7 @@ watch(
 
 <template>
   <div v-if="detail">
-    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px">
+    <div style="display: flex; flex-wrap: wrap; gap: calc(8px * var(--rt-scale, 1)); align-items: center; margin-bottom: calc(8px * var(--rt-scale, 1))">
       <h2 style="margin: 0">Shift #{{ detail.shift.id }} · {{ detail.shift.day }}</h2>
       <NTag :type="detail.shift.ended_at ? 'default' : 'success'">{{ detail.shift.ended_at ? `ended (${detail.shift.ended_by})` : 'open' }}</NTag>
       <span class="muted">{{ detail.device?.name }} · {{ detail.shift.driver_name }}</span>
@@ -165,7 +166,7 @@ watch(
         :disabled="!session.canEdit"
         clearable
         size="small"
-        style="width: 200px"
+        style="width: calc(200px * var(--rt-scale, 1))"
       />
       <NButton v-if="!detail.shift.ended_at && session.canEdit" size="small" @click="endShift">End shift</NButton>
     </div>
@@ -173,7 +174,7 @@ watch(
       <div>
         <TimeRange v-if="span" v-model="window_" :min="span.start" :max="span.end" :live="!detail.shift.ended_at" />
         <MapView height="60vh" @ready="onReady" />
-        <div v-if="track.length" style="padding: 8px 4px">
+        <div v-if="track.length" style="padding: calc(8px * var(--rt-scale, 1)) calc(4px * var(--rt-scale, 1))">
           <NSlider v-model:value="pos" :min="0" :max="track.length - 1" :tooltip="false" />
           <div class="muted">
             {{ current ? dateTime(current.t) : '' }}
@@ -195,7 +196,7 @@ watch(
           </NDescriptionsItem>
           <NDescriptionsItem label="Checkpoints">{{ detail.summary.checkpoints_done }}/{{ detail.summary.checkpoints_total }}</NDescriptionsItem>
         </NDescriptions>
-        <NTabs type="line" size="small" style="margin-top: 8px">
+        <NTabs type="line" size="small" style="margin-top: calc(8px * var(--rt-scale, 1))">
           <NTabPane name="flags" :tab="`Flags (${detail.flags.filter((f) => f.status === 'open').length})`">
             <FlagList :flags="detail.flags" @focus="focus" @reviewed="reviewed" />
           </NTabPane>
@@ -224,7 +225,7 @@ watch(
             </div>
           </NTabPane>
           <NTabPane name="photos" :tab="`Photos (${detail.photos.length})`">
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: calc(8px * var(--rt-scale, 1))">
               <NCard v-for="p in detail.photos" :key="p.id" size="small" :title="photoLabel[p.kind] ?? p.kind">
                 <NImage :src="photoUrl(p.id)" width="120" />
                 <div>{{ p.value }}</div>
@@ -245,5 +246,5 @@ watch(
 </template>
 
 <style scoped>
-.row { padding: 6px 4px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row { padding: calc(6px * var(--rt-scale, 1)) calc(4px * var(--rt-scale, 1)); border-bottom: 1px solid var(--rt-line-soft); cursor: pointer; display: flex; gap: calc(6px * var(--rt-scale, 1)); flex-wrap: wrap; align-items: center; }
 </style>

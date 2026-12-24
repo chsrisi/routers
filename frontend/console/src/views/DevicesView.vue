@@ -42,9 +42,9 @@ onMounted(load)
 </script>
 
 <template>
-  <div style="max-width: 720px; display: grid; gap: 10px">
+  <div style="max-width: calc(720px * var(--rt-scale, 1)); display: grid; gap: calc(10px * var(--rt-scale, 1))">
     <NAlert v-if="shownKey" type="warning" :title="`Key for ${shownKey.name}: shown once`" closable @close="shownKey = null">
-      <code style="user-select: all; word-break: break-all; font-size: 15px">{{ shownKey.key }}</code>
+      <code class="rt-mono" style="user-select: all; word-break: break-all; font-size: var(--rt-font)">{{ shownKey.key }}</code>
       <div class="muted">Enter this key and this console's address in the Routers app's setup screen.</div>
     </NAlert>
     <NCard v-if="session.canEdit" size="small" title="Add a phone">
@@ -57,11 +57,11 @@ onMounted(load)
     <NCard v-for="d in devices" :key="d.id" size="small">
       <NSpace align="center">
         <strong>#{{ d.id }}</strong>
-        <NInput :value="d.name" :disabled="!session.canEdit" size="small" style="width: 180px" @change="(v: string) => patch(d, { name: v })" />
-        <NInput :value="d.driver_name" :disabled="!session.canEdit" size="small" placeholder="Driver" style="width: 160px" @change="(v: string) => patch(d, { driver_name: v })" />
+        <NInput :value="d.name" :disabled="!session.canEdit" size="small" style="width: calc(180px * var(--rt-scale, 1))" @change="(v: string) => patch(d, { name: v })" />
+        <NInput :value="d.driver_name" :disabled="!session.canEdit" size="small" placeholder="Driver" style="width: calc(160px * var(--rt-scale, 1))" @change="(v: string) => patch(d, { driver_name: v })" />
         <NTag size="small" :type="d.active ? 'success' : 'default'">{{ d.active ? 'active' : 'disabled' }}</NTag>
       </NSpace>
-      <div class="muted" style="margin: 4px 0">Last seen {{ ago(d.last_seen_at) }} · app {{ d.last_heartbeat?.app_version ?? '?' }}</div>
+      <div class="muted" style="margin: calc(4px * var(--rt-scale, 1)) 0">Last seen {{ ago(d.last_seen_at) }} · app {{ d.last_heartbeat?.app_version ?? '?' }}</div>
       <NSpace v-if="session.canEdit" size="small">
         <NButton size="tiny" type="primary" :disabled="!d.active" @click="enrolling = { id: d.id, name: d.name }">{{ t('enroll.connect') }}</NButton>
         <NButton size="tiny" @click="rotate(d.id)">New key</NButton>

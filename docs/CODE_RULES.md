@@ -89,8 +89,17 @@ router/, nav.ts one navigation definition for the bar, the phone menu and the ro
   | The frame: top bar, phone menu, account menu (theme, size, language) | `AppShell.vue` |
   | A list page with a frozen head and foot | `FrozenPage.vue` |
   | A tray (one shift, flag or place opened from a list) | `TrayPanel.vue` |
-  | A Leaflet map with OSM tiles | `MapView.vue` (layers from `lib/mapLayers.ts`) |
+  | A Leaflet map with OSM tiles (capped on a phone, icon size for the zoom in `--rt-icon`) | `MapView.vue` |
+  | Map layers: places, checkpoints, the van, a pin, a stop, an accuracy circle | `lib/mapLayers.ts` (`placeLayer`, `checkpointLayer`, `vanIcon`, `pinIcon`, `stopMarker`, `accuracyCircle`) |
+  | A map's time filter | `TimeRange.vue` (window logic in `lib/track.ts`) |
   | A flag with its review buttons | `FlagList.vue` |
+
+- **Shared logic goes in `lib/`**, not in a component's script (as order-checker). Examples:
+  the drawn track's accuracy rule and merging (`lib/track.ts` `goodFix`, `mergeTrail`), a
+  stop's one-line text (`stopText`), time formatting (`lib/format.ts`). A rule coded in two
+  components is a bug waiting to happen.
+- **Shared styles:** the global `rt-*` classes in `App.vue` (`rt-h3`, `rt-h4`, `rt-mono`,
+  `rt-loading`, `rt-empty`) instead of a copied scoped rule; sizes as in §2.4.
 
 - **Server calls** go through `api().get/post/put/patch/delete` (`api/index.ts`); errors are
   shown with `lib/errors.ts` `errorText`. Every call goes to `/api/...`
@@ -122,7 +131,9 @@ Kotlin and Vue can't share code, so they share three things instead:
 ### 2.4 Visual style: sizes, type, colour and text
 
 The same role looks the same on every page. A screen picks a **role**; the size or colour
-comes from the role's token.
+comes from the role's token. Enforced by `lib/cssRules.test.ts` (ported from order-checker): no
+`var()` in a media query, text at the token sizes, every length through `--rt-scale`, colours
+from the tokens.
 
 **Console** (sizes: `lib/tokens.ts`; colours and shared classes: `App.vue`):
 
@@ -135,12 +146,14 @@ comes from the role's token.
 | Any other length | `calc(Npx * var(--rt-scale, 1))` or a token; hairlines and breakpoints stay px |
 | Borders and fills | `var(--rt-line)`, `--rt-line-soft`, `--rt-line-strong`, `--rt-fill` |
 | Brand colour | Red (maintainer, 2026-12-20): `BRAND` in `lib/tokens.ts`, per theme; Naive's primary colours and `var(--rt-primary)` follow it |
-| Status colours | `--rt-success`, `--rt-warning`, `--rt-error` (Naive's, follow the theme) |
+| Status colours | `--rt-info`, `--rt-success`, `--rt-warning`, `--rt-error` (Naive's, follow the theme) |
 | Loading and empty list | `class="rt-loading"` on `NSpin`, `class="rt-empty"` on `NEmpty` |
 | Monospace (keys, ids) | `class="rt-mono"` |
 
-The map's own markers (`style.css`: `.rt-num`, `.rt-van`) keep their literal colours: they sit
-on the map tiles, not on the theme.
+A literal colour needs `rt-allow-colour: <reason>` on its line (one today: the QR code's white
+background). The map's own markers (`style.css`: `.rt-num`, `.rt-van`, `.rt-pin`; colours in
+`lib/mapLayers.ts` `COLORS`) keep their literal colours: they sit on the map tiles, not on the
+theme.
 
 **Phone app** (`ui/AppStyle.kt`): colours and the `Section` card live there; screens take
 them instead of their own values.

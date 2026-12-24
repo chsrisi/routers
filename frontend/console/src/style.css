@@ -11,4 +11,4 @@ body { margin: 0; font-family: system-ui, sans-serif; }
 .leaflet-marker-draggable.rt-num span { cursor: grab; }
 .rt-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 12px; }
 @media (max-width: 767px) { .rt-grid { grid-template-columns: 1fr; } }
-.muted { color: #888; font-size: 12px; }
+.muted { color: #888; font-size: var(--rt-font-small); }

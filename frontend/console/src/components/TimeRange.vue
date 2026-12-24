@@ -4,6 +4,7 @@
 // is stored as Infinity, so the window keeps following now as `max` grows.
 import { NButton, NSlider } from 'naive-ui'
 import { computed } from 'vue'
+import { t } from '../i18n'
 import { hhmm } from '../lib/format'
 import { sliderValue, windowFromSlider, type TimeWindow } from '../lib/track'
 
@@ -17,7 +18,7 @@ function set(v: number | number[]) {
   if (Array.isArray(v) && v.length === 2) model.value = windowFromSlider([v[0]!, v[1]!], props.min, props.max, props.live)
 }
 const label = (t: number) => hhmm(new Date(t).toISOString())
-const endLabel = computed(() => (model.value && model.value[1] !== Infinity) || !props.live ? label(value.value[1]) : 'now')
+const endLabel = computed(() => (model.value && model.value[1] !== Infinity) || !props.live ? label(value.value[1]) : t('map.now'))
 </script>
 
 <template>
@@ -31,10 +32,10 @@ const endLabel = computed(() => (model.value && model.value[1] !== Infinity) || 
       :max="top"
       :step="STEP"
       :format-tooltip="label"
-      aria-label="Time window"
+      :aria-label="t('map.window')"
       @update:value="set"
     />
-    <NButton size="tiny" :disabled="!model" @click="model = null">All</NButton>
+    <NButton size="tiny" :disabled="!model" @click="model = null">{{ t('map.windowAll') }}</NButton>
   </div>
 </template>
 
@@ -42,11 +43,11 @@ const endLabel = computed(() => (model.value && model.value[1] !== Infinity) || 
 .rt-time-range {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 4px 8px;
+  gap: calc(10px * var(--rt-scale, 1));
+  padding: calc(4px * var(--rt-scale, 1)) calc(4px * var(--rt-scale, 1)) calc(8px * var(--rt-scale, 1));
 }
 .rt-time-range-label {
-  min-width: 92px;
+  min-width: calc(92px * var(--rt-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 .rt-time-range-slider {

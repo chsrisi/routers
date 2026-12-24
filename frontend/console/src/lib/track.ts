@@ -1,4 +1,6 @@
 // The van's drawn track, shared by Live (stores/live.ts) and the shift replay.
+import { hhmm } from './format'
+import { t } from '../i18n'
 
 /** Fixes worse than this are left off the drawn line (network fixes, weak GPS). */
 export const MAX_ACCURACY_M = 60
@@ -62,4 +64,22 @@ export function windowFromSlider(v: [number, number], min: number, max: number, 
   const atEnd = b >= end - STEP_MS
   if (atStart && atEnd) return null
   return [atStart ? -Infinity : a, atEnd && live ? Infinity : b]
+}
+
+/** A stop, as one line for its map marker (Live's unexplained-stop flags and the replay's stops):
+ *  what it was, when, how long, the driver's reason, and whether it was reviewed. */
+export function stopText(s: {
+  start: string
+  end: string | null // null: still going
+  minutes?: number | null
+  place?: string | null // a checkpoint or place; none: unexplained
+  reason?: string | null
+  reviewed?: boolean
+}): string {
+  const parts = [s.place ?? t('map.unexplainedStop'), `${hhmm(s.start)}–${s.end ? hhmm(s.end) : t('map.now')}`]
+  if (s.minutes != null) parts.push(t('map.minutes', { n: s.minutes }))
+  if (s.reason) parts.push(s.reason)
+  else if (!s.place) parts.push(t('map.noReason'))
+  if (s.reviewed) parts.push(t('map.reviewed'))
+  return parts.join(' · ')
 }
