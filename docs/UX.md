@@ -11,6 +11,10 @@
 
 ### 1.3 Console
 
+- **Maps on a phone** (below 768 px) are at most 45 % of the screen high (`MapView`'s
+  `mobileHeight`, default `45vh`): a finger on the map pans it, so a taller map leaves no room to
+  scroll the page. Pages give only their desktop height.
+
 ## 2. Phone app (`frontend/android`)
 
 ### 2.1 Setup

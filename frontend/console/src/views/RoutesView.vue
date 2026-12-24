@@ -13,13 +13,11 @@ import { t } from '../i18n'
 import { errorText } from '../lib/errors'
 import { checkpointLayer, editableStopLayer, placeLayer } from '../lib/mapLayers'
 import { distance, duration, moveStop, stopAt, stopBody } from '../lib/routeEdit'
-import { useIsMobile } from '../lib/useIsMobile'
 import type { Device, Place, Route, RoutePlan, RouteStop } from '../types'
 
 const session = useSession()
 const msg = useMessage()
 const dialog = useDialog()
-const mobile = useIsMobile()
 const routes = ref<Route[]>([])
 const places = ref<Place[]>([])
 const devices = ref<Device[]>([])
@@ -210,7 +208,7 @@ onMounted(load)
 <template>
   <div class="rt-grid">
     <div>
-      <MapView :height="mobile ? '45vh' : '70vh'" @ready="onReady" />
+      <MapView height="70vh" @ready="onReady" />
       <div class="muted">{{ editing ? t('routes.mapHint') : t('routes.mapHintIdle') }}</div>
     </div>
 
