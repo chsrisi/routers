@@ -11,14 +11,13 @@ import MapView from '../components/MapView.vue'
 import { ago, hhmm, km, severityType } from '../lib/format'
 import { COLORS, checkpointLayer, placeLayer, vanIcon } from '../lib/mapLayers'
 import { useLive } from '../stores/live'
-import type { Device, Flag, Place, Route, TrackPoint } from '../types'
+import type { Device, Flag, Place, Route } from '../types'
 
 const live = useLive()
 let map: L.Map | null = null
 const layers = L.layerGroup()
 const places = ref<Place[]>([])
 const routes = ref<Route[]>([])
-const tracks = ref<Record<number, [number, number][]>>({})
 let fitted = false
 
 const notifyState = ref(typeof Notification !== 'undefined' ? Notification.permission : 'denied')
@@ -29,12 +28,6 @@ async function enableNotifications() {
 async function loadStatic() {
   places.value = await api().get<Place[]>('/api/admin/places')
   routes.value = await api().get<Route[]>('/api/admin/routes')
-  for (const d of live.devices) {
-    if (d.open_shift) {
-      const t = await api().get<{ points: TrackPoint[] }>(`/api/admin/shifts/${d.open_shift.id}/track`)
-      tracks.value[d.id] = t.points.filter((p) => !p.accuracy || p.accuracy <= 60).map((p) => [p.lat, p.lng])
-    }
-  }
   draw()
 }
 
@@ -46,7 +39,7 @@ function draw() {
   for (const d of live.devices) {
     const route = routes.value.find((r) => r.id === d.open_shift?.route_id)
     if (route) checkpointLayer(route.stops).addTo(layers)
-    const trail = [...(tracks.value[d.id] ?? []), ...(live.trails[d.id] ?? [])]
+    const trail = (live.trails[d.id] ?? []).map((p) => [p.lat, p.lng] as [number, number])
     if (trail.length > 1) L.polyline(trail, { color: COLORS.track, weight: 3, opacity: 0.8 }).addTo(layers)
     const p = d.last_point
     if (p) {

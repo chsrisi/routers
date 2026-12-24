@@ -155,21 +155,28 @@ def test_full_day_flow(client):
     assert ov["devices"][0]["open_shift"]["id"] == shift_id and ov["devices"][0]["last_point"]
 
     with client.websocket_connect(f"/api/admin/ws?token={h['Authorization'][7:]}") as ws:
+        now = datetime.now(UTC)
         client.post(
             "/api/device/ingest",
             json={
-                "points": [
+                "points": [  # sent out of order: the message lists them by time
                     {
                         "client_id": cid(),
-                        "t": datetime.now(UTC).isoformat(),
-                        "lat": -6.25,
+                        "t": (now - timedelta(seconds=s)).isoformat(),
+                        "lat": -6.25 + s / 10000,
                         "lng": 106.85,
                     }
+                    for s in (0, 20, 10)
                 ]
             },
             headers=d,
         )
-        assert ws.receive_json()["type"] == "position"
+        msg = ws.receive_json()
+        assert msg["type"] == "position"
+        # Every point of the batch, not only the last, so the live trail follows the road.
+        assert [p["lat"] for p in msg["points"]] == pytest.approx([-6.248, -6.249, -6.25])
+        assert all(p["shift_id"] == shift_id for p in msg["points"])
+        assert msg["point"]["lat"] == -6.25
 
     end = client.post("/api/device/shift/end", json={}, headers=d).json()
     assert end["shift"] is None

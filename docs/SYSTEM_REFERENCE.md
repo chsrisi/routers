@@ -149,7 +149,9 @@ GPS km: fixes with accuracy ≤ 60 m, not mock, without jumps over 160 km/h.
 size, language English/Indonesian, log out, log out everywhere). A 401 refreshes the token once
 (one refresh for parallel requests); a refused refresh logs out. Pages from `nav.ts`:
 Live (map, van, trail, route, places, phone health, open flags, feed, desktop notifications for
-high flags), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
+high flags; the trail is the open shift's saved track plus the pushed points, fixes worse than
+60 m left off, and is fetched again when the WebSocket reconnects, the page comes back into view
+or a shift opens, so a phone browser in the background or a frozen tab draws no straight jump), Shifts (list) → shift page (replay slider, stops, route, place visits, photos, phone
 events, flag review, give a route, end), Flags (by status), Places (click the map), Routes
 (the fallback editor until order-checker builds routes: map clicks or known places, drag a pin,
 reorder, radius; each leg's distance and time; "Use today" gives the route to every open shift),

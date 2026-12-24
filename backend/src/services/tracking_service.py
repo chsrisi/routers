@@ -78,6 +78,7 @@ async def ingest(device: Device, body: dict[str, Any]) -> dict[str, Any]:
             "type": "position",
             "device_id": device.id,
             "point": stored["last_point"],
+            "points": stored["points"],
             "heartbeat": stored["last_heartbeat"],
         }
     )

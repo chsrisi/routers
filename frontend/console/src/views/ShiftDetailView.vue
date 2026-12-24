@@ -22,6 +22,7 @@ import FlagList from '../components/FlagList.vue'
 import MapView from '../components/MapView.vue'
 import { dateTime, hhmm, km } from '../lib/format'
 import { COLORS, checkpointLayer, dot, placeLayer, vanIcon } from '../lib/mapLayers'
+import { goodFix } from '../lib/track'
 import { useLive } from '../stores/live'
 import { useSession } from '../stores/session'
 import type { Flag, Place, Route, ShiftDetail, TrackPoint } from '../types'
@@ -48,7 +49,7 @@ async function load() {
     api().get<Place[]>('/api/admin/places'),
   ])
   detail.value = d
-  track.value = t.points.filter((x) => !x.accuracy || x.accuracy <= 60)
+  track.value = t.points.filter(goodFix)
   routes.value = r
   places.value = p
   pos.value = Math.max(0, track.value.length - 1)

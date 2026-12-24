@@ -71,3 +71,9 @@ reused for another meaning (`backend/src/exceptions.py`).
 `/api/admin/ws?token=<access token>`; one JSON object per event, by `type`: `position`, `flag`,
 `shift`, `photo`, `stale`, `device_enrolled` (`{device: {id, name, driver_name}}`, a phone
 used its enrollment code). Closed with 4401 when the session ends.
+
+`position` is sent once per phone batch: `{device_id, point, points, heartbeat}`. `point` is the
+device's last point and `heartbeat` its last heartbeat; `points` (from backend 0.2.2) lists every
+point of the batch in time order as `{t, lat, lng, accuracy, shift_id}`, so the live trail follows
+the road between batches. A console that was disconnected misses these: it fetches the open
+shift's `/api/admin/shifts/{id}/track` again on reconnect.
